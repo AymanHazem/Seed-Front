@@ -1,0 +1,227 @@
+---
+import config from 'virtual:starlight/user-config';
+import Search from 'virtual:starlight/components/Search';
+import { LINKS } from '../../data/seed';
+
+const shouldRenderSearch =
+	config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
+---
+
+<div class="seed-docs-header" transition:name="site-nav">
+	<div class="docs-brand-group">
+		<a href="/" class="brand-link" aria-label="Spring Seed home">
+			<svg class="brand-mark" width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+				<rect width="64" height="64" rx="14" fill="#0F1F17" stroke="#3E5A3F" stroke-width="2" />
+				<circle cx="32" cy="46" r="4.5" fill="#D4E157" />
+				<path d="M32 41.5V22" stroke="#D4E157" stroke-width="2.5" stroke-linecap="round" />
+				<path d="M32 32C32 25.5 26 21 19 20.5C20 27.5 25 32 32 32Z" fill="#6B7F67" stroke="#D4E157" stroke-width="1.5" stroke-linejoin="round" />
+				<path d="M32 26C32 19.5 38 15 45 14.5C44 21.5 39 26 32 26Z" fill="#3E5A3F" stroke="#D4E157" stroke-width="1.5" stroke-linejoin="round" />
+			</svg>
+			<span class="brand-name">Spring Seed</span>
+		</a>
+		<span class="docs-sep" aria-hidden="true"></span>
+		<span class="docs-ver">v1.1.2</span>
+	</div>
+
+	<nav class="docs-nav-links" aria-label="Primary navigation">
+		<a href="/#features">Features</a>
+		<a href="/#wizard">Wizard</a>
+		<a href="/#install">Install</a>
+		<a href="/docs/getting-started/" aria-current="page">Docs</a>
+	</nav>
+
+	<div class="docs-header-right">
+		{shouldRenderSearch && (
+			<div class="docs-search-slot">
+				<Search />
+			</div>
+		)}
+		<a
+			href={LINKS.github}
+			target="_blank"
+			rel="noopener noreferrer"
+			class="docs-gh-link"
+			aria-label="Spring Seed on GitHub"
+		>
+			<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+			</svg>
+			<span>GitHub</span>
+		</a>
+		<a href="/#install" class="docs-install-cta">
+			<span class="docs-install-prompt" aria-hidden="true">$</span>
+			<span>Install</span>
+		</a>
+	</div>
+</div>
+
+<style>
+	.seed-docs-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-4);
+		block-size: 100%;
+		inline-size: 100%;
+	}
+
+	.docs-brand-group {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-3);
+		flex-shrink: 0;
+	}
+
+	.brand-link {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-3);
+		min-block-size: 44px;
+		text-decoration: none;
+		color: var(--ivory-100);
+	}
+
+	.brand-name {
+		font-family: var(--font-display);
+		font-size: 1.125rem;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+
+	.docs-sep {
+		display: none;
+		inline-size: 1px;
+		block-size: 16px;
+		background-color: rgba(107, 127, 103, 0.34);
+	}
+
+	.docs-ver {
+		display: none;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--sage-300);
+	}
+
+	.docs-nav-links {
+		display: none;
+		align-items: center;
+		gap: var(--space-1);
+	}
+
+	.docs-nav-links a {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		min-block-size: 44px;
+		padding-inline: var(--space-3);
+		color: var(--parchment-200);
+		font-size: var(--text-sm);
+		font-weight: 500;
+		text-decoration: none;
+		transition: color var(--dur-fast) var(--ease-out);
+	}
+
+	.docs-nav-links a[aria-current='page'] {
+		color: var(--ivory-100);
+	}
+
+	.docs-nav-links a[aria-current='page']::after {
+		content: '';
+		position: absolute;
+		inset-inline: var(--space-3);
+		inset-block-end: 8px;
+		block-size: 1.5px;
+		background-color: var(--sprout-400);
+	}
+
+	.docs-header-right {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		margin-inline-start: auto;
+	}
+
+	.docs-search-slot {
+		display: flex;
+		align-items: center;
+	}
+
+	.docs-gh-link {
+		display: none;
+		align-items: center;
+		gap: var(--space-2);
+		min-block-size: 40px;
+		padding-inline: var(--space-3);
+		color: var(--parchment-200);
+		font-size: var(--text-sm);
+		font-weight: 500;
+		text-decoration: none;
+		border: 1px solid rgba(107, 127, 103, 0.24);
+		background-color: rgba(15, 31, 23, 0.55);
+		border-radius: var(--radius-sm);
+		transition:
+			color var(--dur-fast) var(--ease-out),
+			border-color var(--dur-fast) var(--ease-out),
+			background-color var(--dur-fast) var(--ease-out);
+	}
+
+	.docs-install-cta {
+		display: none;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		min-block-size: 40px;
+		padding-inline: var(--space-4);
+		background-color: rgba(212, 225, 87, 0.12);
+		border: 1px solid rgba(212, 225, 87, 0.52);
+		color: var(--ivory-100);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		border-radius: var(--radius-sm);
+		text-decoration: none;
+		transition:
+			transform var(--dur-fast) var(--ease-out),
+			background-color var(--dur-fast) var(--ease-out),
+			border-color var(--dur-fast) var(--ease-out),
+			color var(--dur-fast) var(--ease-out);
+	}
+
+	.docs-install-prompt {
+		color: var(--sprout-400);
+		transition: color var(--dur-fast) var(--ease-out);
+	}
+
+	.docs-install-cta:active {
+		transform: scale(0.97);
+	}
+
+	@media (min-width: 50rem) {
+		.docs-sep,
+		.docs-ver,
+		.docs-nav-links,
+		.docs-gh-link,
+		.docs-install-cta {
+			display: inline-flex;
+		}
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.docs-nav-links a:hover {
+			color: var(--ivory-100);
+		}
+		.docs-gh-link:hover {
+			color: var(--ivory-100);
+			border-color: rgba(212, 225, 87, 0.42);
+			background-color: rgba(30, 58, 46, 0.6);
+		}
+		.docs-install-cta:hover {
+			background-color: var(--sprout-400);
+			border-color: var(--sprout-400);
+			color: var(--ink-950);
+		}
+		.docs-install-cta:hover .docs-install-prompt {
+			color: var(--ink-950);
+		}
+	}
+</style>

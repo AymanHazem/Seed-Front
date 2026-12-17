@@ -1,0 +1,62 @@
+---
+title: YAML & .env Support
+description: Configure application.yml migration, .env and .env.example templates, .gitignore rules, and Spring config imports.
+---
+
+import Callout from '../../../components/docs/Callout.astro';
+
+## YAML Configuration
+
+Choosing YAML converts generated property entries into `src/main/resources/application.yml` and removes `application.properties`. This format choice is applied whether or not you enable `.env` generation.
+
+In non-interactive mode, YAML is enabled by default (`--yaml`). Pass `--properties` or `--no-yaml` to keep `application.properties`.
+
+## `.env` Bootstrapping
+
+When `.env` generation is enabled (default in the wizard, or via `--env` in non-interactive mode), Seed prepares three files:
+
+| File | Purpose |
+|---|---|
+| `.env` | Local configuration with commented example values. |
+| `.env.example` | A template to share with teammates. |
+| `.gitignore` | Adds `/.env` so the local file is excluded from Git. |
+
+It also adds an optional Spring configuration import in your chosen format:
+
+```yaml
+# src/main/resources/application.yml
+spring:
+  config:
+    import: 'optional:file:.env[.properties]'
+```
+
+```properties
+# src/main/resources/application.properties
+spring.config.import=optional:file:.env[.properties]
+```
+
+<Callout variant="note" title="Java properties syntax">
+Spring reads this <code>.env</code> file as a <strong>Java properties file</strong>, not as a shell script. Use <code>KEY=value</code> entries without <code>export</code>. The import is relative to the application's working directory, so run the generated application from its project root. A missing <code>.env</code> is allowed because the import is optional.
+</Callout>
+
+## Referencing Datasource Values
+
+The supplied database variables are examples, not automatic datasource configuration. Reference your own values in Spring configuration:
+
+```properties
+# .env
+DATABASE_URL=jdbc:postgresql://localhost:5432/mydb
+DATABASE_USERNAME=myuser
+DATABASE_PASSWORD=replace-me
+```
+
+```yaml
+# Add to the existing spring mapping in application.yml.
+spring:
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+```
+
+Keep real credentials in `.env`, and share only placeholder values in `.env.example`.

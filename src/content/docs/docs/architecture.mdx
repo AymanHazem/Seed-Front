@@ -1,0 +1,18 @@
+---
+title: Project Architecture
+description: Explore the Spring Seed codebase layout and core Java libraries used to build the GraalVM native binary.
+---
+
+import ProjectTree from '../../../components/docs/ProjectTree.astro';
+
+Spring Seed is written in Java and compiled into a native binary with GraalVM `native-image`. It uses **Picocli** for CLI parsing, **Jackson** for JSON, **Jansi** for terminal styling, and Java's HTTP client for Initializr requests.
+
+## Source Structure
+
+Expand or collapse packages below to inspect how the CLI, wizard, services, and utilities are organized:
+
+<ProjectTree />
+
+## License & Author
+
+Spring Seed is open-source software available under the [MIT License](https://github.com/AymanHazem/Spring-Seed/blob/main/LICENSE), created by [Ayman Hazem](https://github.com/AymanHazem).

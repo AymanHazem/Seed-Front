@@ -1,0 +1,39 @@
+---
+import LandingLayout from '../layouts/LandingLayout.astro';
+import AtmosphereCanvas from '../components/landing/AtmosphereCanvas.astro';
+import Navbar from '../components/landing/Navbar.astro';
+import Hero from '../components/landing/Hero.astro';
+import SectionDivider from '../components/landing/SectionDivider.astro';
+import FeaturesBento from '../components/landing/FeaturesBento.astro';
+import WizardPinned from '../components/landing/WizardPinned.astro';
+import NonInteractiveTabs from '../components/landing/NonInteractiveTabs.astro';
+import DemoShowcase from '../components/landing/DemoShowcase.astro';
+import InstallSection from '../components/landing/InstallSection.astro';
+import FinalCtaFooter from '../components/landing/FinalCtaFooter.astro';
+---
+
+<LandingLayout
+	title="Spring Seed: Scaffold Spring Boot projects from your terminal"
+	description="Interactive CLI for Linux, macOS, and WSL that scaffolds Spring Boot projects with Spring Initializr. Native binary, no Java needed."
+	canonicalPath="/"
+>
+	<div data-landing-root>
+		<AtmosphereCanvas />
+		<Navbar />
+		<main id="main-content">
+			<Hero />
+			<SectionDivider variant="seed-node" fromSurface="base" toSurface="moss" />
+			<FeaturesBento />
+			<SectionDivider variant="chapter-rule" label="interactive-wizard" fromSurface="moss" toSurface="recessed" />
+			<WizardPinned />
+			<SectionDivider variant="chapter-rule" label="non-interactive-cli" fromSurface="recessed" toSurface="moss" />
+			<NonInteractiveTabs />
+			<SectionDivider variant="branch-join" fromSurface="moss" toSurface="recessed" />
+			<DemoShowcase />
+			<SectionDivider variant="chapter-rule" label="installation" fromSurface="recessed" toSurface="moss" />
+			<InstallSection />
+			<SectionDivider variant="seed-node" fromSurface="moss" toSurface="base" />
+			<FinalCtaFooter />
+		</main>
+	</div>
+</LandingLayout>

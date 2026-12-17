@@ -1,0 +1,227 @@
+---
+import { PROJECT_TREE, type TreeNode } from '../../data/seed';
+
+function renderNodeHtml(node: TreeNode, depth = 0): string {
+	const hasChildren = Boolean(node.children && node.children.length > 0);
+	const noteHtml = node.note ? `<span class="tree-note"># ${node.note}</span>` : '';
+
+	if (hasChildren) {
+		const isOpen = depth < 3 ? ' open' : '';
+		const childrenHtml = node.children!.map((child) => renderNodeHtml(child, depth + 1)).join('');
+		return `
+			<li class="tree-item tree-item--dir">
+				<details class="tree-details"${isOpen}>
+					<summary class="tree-summary">
+						<span class="tree-chevron" aria-hidden="true">▸</span>
+						<span class="tree-dir-name">${node.name}</span>
+						${noteHtml}
+					</summary>
+					<div class="tree-children-wrap">
+						<ul class="tree-list">${childrenHtml}</ul>
+					</div>
+				</details>
+			</li>
+		`;
+	}
+
+	return `
+		<li class="tree-item tree-item--file">
+			<span class="tree-file-dot" aria-hidden="true"></span>
+			<span class="tree-file-name">${node.name}</span>
+			${noteHtml}
+		</li>
+	`;
+}
+
+const treeMarkup = renderNodeHtml(PROJECT_TREE, 0);
+---
+
+<div class="project-tree-card not-content" data-project-tree>
+	<div class="tree-toolbar">
+		<span class="tree-title">Repository Layout</span>
+		<div class="tree-actions">
+			<button type="button" class="tree-btn" data-tree-expand>Expand all</button>
+			<button type="button" class="tree-btn" data-tree-collapse>Collapse all</button>
+		</div>
+	</div>
+	<ul class="tree-list tree-root" set:html={treeMarkup} />
+</div>
+
+<script>
+	function initProjectTrees() {
+		document.querySelectorAll<HTMLElement>('[data-project-tree]').forEach((root) => {
+			if (root.dataset.initialized === 'true') return;
+			root.dataset.initialized = 'true';
+
+			const expandBtn = root.querySelector<HTMLButtonElement>('[data-tree-expand]');
+			const collapseBtn = root.querySelector<HTMLButtonElement>('[data-tree-collapse]');
+
+			expandBtn?.addEventListener('click', () => {
+				root.querySelectorAll<HTMLDetailsElement>('details').forEach((d) => {
+					d.open = true;
+				});
+			});
+
+			collapseBtn?.addEventListener('click', () => {
+				root.querySelectorAll<HTMLDetailsElement>('details').forEach((d, idx) => {
+					d.open = idx === 0;
+				});
+			});
+		});
+	}
+
+	document.addEventListener('astro:page-load', initProjectTrees);
+	if (document.readyState !== 'loading') initProjectTrees();
+</script>
+
+<style>
+	.project-tree-card {
+		margin-block: var(--space-6);
+		background-color: var(--ink-900);
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-md);
+		overflow: clip;
+	}
+
+	.tree-toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		padding-block: var(--space-3);
+		padding-inline: var(--space-4);
+		background-color: var(--forest-900);
+		border-block-end: 1px solid var(--border-subtle);
+	}
+
+	.tree-title {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		color: var(--ivory-100);
+	}
+
+	.tree-actions {
+		display: flex;
+		gap: var(--space-2);
+	}
+
+	.tree-btn {
+		min-block-size: 36px;
+		padding-inline: var(--space-3);
+		background-color: var(--ink-950);
+		color: var(--parchment-200);
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.tree-btn:hover {
+			border-color: var(--sprout-400);
+			color: var(--sprout-400);
+		}
+	}
+
+	.project-tree-card :global(.tree-list) {
+		list-style: none;
+		margin: 0;
+		padding-inline-start: var(--space-5);
+		border-inline-start: 1px solid var(--border-subtle);
+	}
+
+	.project-tree-card :global(.tree-root) {
+		padding: var(--space-4);
+		border-inline-start: 0;
+	}
+
+	.project-tree-card :global(.tree-item) {
+		margin-block: 0.2rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		line-height: 1.6;
+	}
+
+	.project-tree-card :global(.tree-summary) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--space-2);
+		min-block-size: 36px;
+		padding-block: 0.25rem;
+		padding-inline: var(--space-2);
+		border-radius: var(--radius-xs);
+		list-style: none;
+		transition: background-color var(--dur-fast) var(--ease-out);
+	}
+
+	.project-tree-card :global(.tree-summary::-webkit-details-marker) {
+		display: none;
+	}
+
+	.project-tree-card :global(.tree-chevron) {
+		display: inline-block;
+		color: var(--sprout-400);
+		transition: transform var(--dur-base) var(--ease-spring);
+	}
+
+	.project-tree-card :global(.tree-details[open] > .tree-summary .tree-chevron) {
+		transform: rotate(90deg);
+	}
+
+	.project-tree-card :global(.tree-dir-name) {
+		color: var(--ivory-100);
+		font-weight: 600;
+	}
+
+	.project-tree-card :global(.tree-item--file) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--space-2);
+		padding-block: 0.2rem;
+		padding-inline-start: var(--space-3);
+	}
+
+	.project-tree-card :global(.tree-file-dot) {
+		inline-size: 5px;
+		block-size: 5px;
+		border-radius: var(--radius-pill);
+		background-color: var(--moss-700);
+		flex-shrink: 0;
+		transform: translateY(-2px);
+	}
+
+	.project-tree-card :global(.tree-file-name) {
+		color: var(--parchment-200);
+	}
+
+	.project-tree-card :global(.tree-note) {
+		color: var(--sage-300);
+		font-size: 0.75rem;
+	}
+
+	.project-tree-card :global(.tree-children-wrap) {
+		animation: tree-expand 260ms var(--ease-spring) both;
+	}
+
+	@keyframes tree-expand {
+		from { opacity: 0; transform: translateY(-4px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.project-tree-card :global(.tree-summary:hover) {
+			background-color: rgba(30, 58, 46, 0.55);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.project-tree-card :global(.tree-children-wrap) {
+			animation: none;
+		}
+	}
+</style>

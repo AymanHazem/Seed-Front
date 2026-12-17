@@ -1,0 +1,49 @@
+---
+title: Interactive Wizard
+description: Walk through the 7-step interactive wizard, fuzzy dependency search controls, and safe output directory rules.
+---
+
+import Callout from '../../../components/docs/Callout.astro';
+
+Run `seed` with no subcommand to step through numbered prompts backed by live Spring Initializr metadata.
+
+## 7-Step Wizard Flow
+
+1. Select a project type offered by Initializr, such as Maven or Gradle.
+2. Choose the language and Spring Boot version.
+3. Search for and select dependencies.
+4. Enter the group, artifact, application name, description, project version, and package name.
+5. Choose packaging and the generated project's Java version.
+6. Review the resolved output directory.
+7. Choose whether to use YAML, create `.env` files, and initialize Git.
+
+Press **Enter** to accept defaults in single-choice and metadata prompts. The YAML, `.env`, and Git questions default to **Yes**; enter `n` or `no` to skip them.
+
+The Java version selected in the wizard applies to the **generated application**. Seed itself requires JDK 25 when built or run as a JAR.
+
+## Dependency Search Controls
+
+The initial list features **Web**, **Lombok**, and **DevTools** when those IDs are available. Up to **12 results** are displayed per search; refine your query to find more specific matches. After toggling a dependency, the search resets to the featured list while retaining your selections.
+
+| Control | Action |
+|---|---|
+| Type a search query + `Enter` | Filter dependencies by name, ID, and description with typo tolerance |
+| Enter a displayed number | Toggle that dependency on or off |
+| `Enter` (empty) or `:done` | Confirm selected dependencies and advance |
+| `:clear` | Reset all selected dependencies |
+
+## Output Directory Behavior
+
+`--path` specifies the **parent directory**, not the final project directory. For an artifact named `my-app`:
+
+| Command | Project location |
+|---|---|
+| `seed` | `./my-app` |
+| `seed -p ./projects` | `./projects/my-app` |
+| `seed --path /workspace` | `/workspace/my-app` |
+
+Relative paths are resolved from your current working directory. Missing parent directories are created during extraction. The parent may already contain other files; Seed writes into the artifact-named subdirectory.
+
+<Callout variant="important" title="Overwrite protection">
+The final project directory must be new or empty. If it already contains files, Seed refuses to extract the project rather than overwriting them. Choose another artifact name or parent directory. Artifact names must be a single directory name: <code>/</code>, <code>{'\\'}</code>, <code>.</code> and <code>..</code> are not allowed as paths.
+</Callout>

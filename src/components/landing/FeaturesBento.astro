@@ -1,0 +1,462 @@
+---
+---
+
+<section class="seed-section features-section" id="features" aria-labelledby="features-heading">
+	<div class="seed-container">
+		<div class="section-header-split" data-section-head>
+			<h2 id="features-heading" class="section-title" data-section-title>
+				Ten capabilities built for developers who stay in the shell.
+			</h2>
+			<p class="section-subtitle" data-section-lead>
+				Every step from live Initializr metadata to YAML conversion, local <code>.env</code> setup, and initial Git commit happens in one native binary.
+			</p>
+		</div>
+
+		<div class="bento-grid" data-bento-grid>
+			<!-- 1. Flagship Wide Card: Non-interactive / Flags mode -->
+			<article class="bento-card bento-span-7" data-bento-card data-root-anchor data-dir="left">
+				<div class="bento-pad">
+					<h3 class="bento-heading">Non-interactive flags mode</h3>
+					<p class="bento-desc">
+						Scaffold complete services in a single scriptable command using <code>seed init</code>, aliases <code>new</code> or <code>create</code>, or direct root options.
+					</p>
+					<div class="flag-anatomy" aria-label="Command breakdown">
+						<div class="anatomy-row">
+							<span class="anatomy-cmd">seed init</span>
+							<span class="anatomy-token anatomy-token--artifact">my-app</span>
+							<span class="anatomy-token anatomy-token--deps">-d web,data-jpa</span>
+							<span class="anatomy-token anatomy-token--java">--java 21</span>
+						</div>
+						<div class="anatomy-legend">
+							<span><code>my-app</code> artifact dir</span>
+							<span><code>-d</code> comma-separated IDs</span>
+							<span><code>--java</code> target JDK</span>
+						</div>
+					</div>
+				</div>
+			</article>
+
+			<!-- 2. Featured Card: Fuzzy dependency search -->
+			<article class="bento-card bento-span-5" data-bento-card data-root-anchor data-dir="right">
+				<div class="bento-pad">
+					<h3 class="bento-heading">Fuzzy dependency search</h3>
+					<p class="bento-desc">
+						Searches dependency names, IDs, and descriptions with typo-tolerant matching and multi-selection (up to 12 results per query).
+					</p>
+					<div class="micro-box micro-fuzzy" data-micro-fuzzy>
+						<div class="micro-line">
+							<span class="micro-prompt">search&gt;</span>
+							<span class="micro-typed" data-fuzzy-query>postgres</span><span class="terminal-cursor" aria-hidden="true"></span>
+						</div>
+						<div class="micro-suggest" data-fuzzy-result>
+							<span class="micro-tag">match</span>
+							<code>postgresql</code>
+							<span class="micro-muted">PostgreSQL Driver</span>
+						</div>
+					</div>
+				</div>
+			</article>
+
+			<!-- 3. Interactive wizard -->
+			<article class="bento-card bento-span-4" data-bento-card data-dir="up-left">
+				<div class="bento-pad">
+					<h3 class="bento-heading">Interactive wizard</h3>
+					<p class="bento-desc">
+						Seven numbered prompts covering project type, language, Boot version, metadata, packaging, and target Java version.
+					</p>
+					<div class="micro-box micro-steps" aria-hidden="true">
+						<span class="step-chip step-chip--done">1 Type</span>
+						<span class="step-chip step-chip--done">2 Boot</span>
+						<span class="step-chip step-chip--active">3 Deps</span>
+						<span class="step-chip">4 Meta</span>
+						<span class="step-chip">5 JDK</span>
+					</div>
+				</div>
+			</article>
+
+			<!-- 4. .env bootstrapping -->
+			<article class="bento-card bento-span-4" data-bento-card data-dir="up">
+				<div class="bento-pad">
+					<h3 class="bento-heading">.env bootstrapping</h3>
+					<p class="bento-desc">
+						Creates <code>.env</code> and <code>.env.example</code>, excludes <code>/.env</code> in <code>.gitignore</code>, and configures Spring's optional import.
+					</p>
+					<div class="micro-box micro-env" data-micro-env aria-hidden="true">
+						<div class="env-file env-file--1"><span>.env</span><span class="micro-muted">local</span></div>
+						<div class="env-file env-file--2"><span>.env.example</span><span class="micro-muted">shared</span></div>
+						<div class="env-file env-file--3"><span>.gitignore</span><span class="micro-accent">+ /.env</span></div>
+					</div>
+				</div>
+			</article>
+
+			<!-- 5. Automatic update checks -->
+			<article class="bento-card bento-span-4" data-bento-card data-dir="up-right">
+				<div class="bento-pad">
+					<h3 class="bento-heading">Automatic update checks</h3>
+					<p class="bento-desc">
+						Lightweight 24-hour background check against GitHub Releases or manually via <code>seed update</code>. Opt out with <code>CI=true</code>.
+					</p>
+					<div class="micro-box micro-update" data-micro-update aria-hidden="true">
+						<div class="update-banner">
+							<span class="update-dot"></span>
+							<span>Update available · run <code>seed update</code></span>
+						</div>
+					</div>
+				</div>
+			</article>
+
+			<!-- 6. Optional Git setup -->
+			<article class="bento-card bento-span-5" data-bento-card data-root-anchor data-dir="left">
+				<div class="bento-pad">
+					<h3 class="bento-heading">Optional Git setup</h3>
+					<p class="bento-desc">
+						Initializes a Git repository and records an <code>Initial commit</code> right after extraction, ready for your first feature branch.
+					</p>
+					<div class="micro-box micro-git" data-micro-git aria-hidden="true">
+						<div class="git-line">
+							<svg class="git-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+								<polyline points="20 6 9 17 4 12" />
+							</svg>
+							<span>git init &amp;&amp; git commit -m "Initial commit"</span>
+						</div>
+					</div>
+				</div>
+			</article>
+
+			<!-- 7-10. Compact Editorial Guarantee Matrix (4 remaining features, weighted cleanly) -->
+			<div class="bento-card bento-span-7 guarantee-matrix" data-bento-card data-dir="right">
+				<div class="guarantee-cell">
+					<h3 class="guarantee-title">Live Initializr metadata</h3>
+					<p class="guarantee-desc">
+						Fetches live options from <code>start.spring.io</code> with a 1-hour local cache at <code>~/.cache/seed/metadata.json</code> and automatic fallback to valid cached metadata if a refresh fails.
+					</p>
+				</div>
+				<div class="guarantee-cell">
+					<h3 class="guarantee-title">YAML configuration</h3>
+					<p class="guarantee-desc">
+						Generates <code>application.yml</code> by default instead of <code>application.properties</code>, migrating generated property entries cleanly into YAML.
+					</p>
+				</div>
+				<div class="guarantee-cell">
+					<h3 class="guarantee-title">Custom output location</h3>
+					<p class="guarantee-desc">
+						Pass <code>--path</code> or <code>-p</code> to pick a parent directory. Seed creates missing parents and places the project inside <code>&lt;parent&gt;/&lt;artifact&gt;</code>.
+					</p>
+				</div>
+				<div class="guarantee-cell">
+					<h3 class="guarantee-title">Overwrite protection</h3>
+					<p class="guarantee-desc">
+						Refuses to extract into a non-empty target folder and rejects unsafe artifact path characters (<code>/</code>, <code>\</code>, <code>.</code>, <code>..</code>).
+					</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.features-section {
+		z-index: 1;
+		background:
+			radial-gradient(ellipse 52% 40% at 14% 22%, rgba(212, 225, 87, 0.045), transparent 68%),
+			rgba(16, 36, 27, 0.34);
+	}
+
+	.section-header-split {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: var(--space-4);
+		align-items: end;
+		margin-block-end: var(--space-10);
+	}
+
+	.section-title {
+		font-size: var(--text-3xl);
+		font-weight: 500;
+		line-height: 1.1;
+		letter-spacing: -0.025em;
+		max-inline-size: 20ch;
+	}
+
+	.section-subtitle {
+		font-size: var(--text-base);
+		color: var(--sage-300);
+		max-inline-size: 46ch;
+	}
+
+	.bento-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-4);
+	}
+
+	.bento-card {
+		min-inline-size: 0;
+	}
+
+	.bento-pad {
+		padding: var(--space-6);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		block-size: 100%;
+	}
+
+	.bento-heading {
+		font-family: var(--font-display);
+		font-size: var(--text-xl);
+		font-weight: 500;
+		color: var(--ivory-100);
+		letter-spacing: -0.015em;
+	}
+
+	.bento-desc {
+		font-size: var(--text-sm);
+		color: var(--parchment-200);
+		line-height: 1.6;
+	}
+
+	.bento-desc code,
+	.guarantee-desc code,
+	.section-subtitle code {
+		background-color: var(--forest-900);
+		color: var(--ivory-100);
+		padding-inline: 0.32em;
+		padding-block: 0.08em;
+		border-radius: var(--radius-xs);
+		font-size: 0.86em;
+	}
+
+	/* Card 1 Anatomy */
+	.flag-anatomy {
+		margin-block-start: auto;
+		padding: var(--space-4);
+		background-color: var(--ink-950);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-sm);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	.anatomy-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+	}
+
+	.anatomy-cmd {
+		color: var(--ivory-100);
+		font-weight: 600;
+	}
+
+	.anatomy-token {
+		padding-inline: var(--space-2);
+		padding-block: 0.2rem;
+		border-radius: var(--radius-xs);
+		border: 1px solid var(--border-default);
+	}
+
+	.anatomy-token--artifact {
+		background-color: rgba(212, 225, 87, 0.12);
+		border-color: var(--sprout-border);
+		color: var(--sprout-400);
+	}
+
+	.anatomy-token--deps {
+		background-color: rgba(126, 224, 129, 0.09);
+		border-color: rgba(126, 224, 129, 0.3);
+		color: var(--sem-success);
+	}
+
+	.anatomy-token--java {
+		background-color: rgba(139, 198, 184, 0.1);
+		border-color: rgba(139, 198, 184, 0.3);
+		color: var(--sem-info);
+	}
+
+	.anatomy-legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-5);
+		font-size: var(--text-xs);
+		color: var(--sage-300);
+	}
+
+	/* Micro-visual container */
+	.micro-box {
+		margin-block-start: auto;
+		padding: var(--space-3) var(--space-4);
+		background-color: var(--ink-950);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-sm);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+	}
+
+	.micro-line {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		color: var(--ivory-100);
+		margin-block-end: var(--space-2);
+	}
+
+	.micro-prompt {
+		color: var(--sprout-400);
+	}
+
+	.micro-suggest {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding-block: 0.35rem;
+		padding-inline: var(--space-2);
+		background-color: rgba(212, 225, 87, 0.08);
+		border: 1px solid var(--sprout-border);
+		border-radius: var(--radius-xs);
+		color: var(--ivory-100);
+	}
+
+	.micro-tag {
+		color: var(--sprout-400);
+		font-weight: 600;
+	}
+
+	.micro-muted {
+		color: var(--sage-300);
+	}
+
+	.micro-accent {
+		color: var(--sprout-400);
+	}
+
+	.micro-steps {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+
+	.step-chip {
+		padding-block: 0.25rem;
+		padding-inline: 0.5rem;
+		border-radius: var(--radius-xs);
+		border: 1px solid var(--border-subtle);
+		color: var(--sage-300);
+	}
+
+	.step-chip--done {
+		color: var(--sem-success);
+		border-color: rgba(126, 224, 129, 0.3);
+	}
+
+	.step-chip--active {
+		background-color: rgba(212, 225, 87, 0.14);
+		border-color: var(--sprout-400);
+		color: var(--sprout-400);
+		font-weight: 600;
+	}
+
+	.micro-env {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.env-file {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-block: 0.25rem;
+		padding-inline: var(--space-2);
+		background-color: var(--ink-900);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xs);
+		color: var(--ivory-100);
+	}
+
+	.update-banner {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		color: var(--parchment-200);
+	}
+
+	.update-dot {
+		inline-size: 7px;
+		block-size: 7px;
+		border-radius: var(--radius-pill);
+		background-color: var(--sprout-400);
+		flex-shrink: 0;
+	}
+
+	.git-line {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		color: var(--sem-success);
+	}
+
+	.git-check {
+		flex-shrink: 0;
+	}
+
+	/* Guarantee Matrix (4 capabilities in clean 2x2 hairline grid) */
+	.guarantee-matrix {
+		display: grid;
+		grid-template-columns: 1fr;
+	}
+
+	.guarantee-cell {
+		padding: var(--space-5) var(--space-6);
+		border-block-end: 1px solid var(--border-subtle);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.guarantee-cell:last-child {
+		border-block-end: 0;
+	}
+
+	.guarantee-title {
+		font-family: var(--font-sans);
+		font-size: var(--text-base);
+		font-weight: 600;
+		color: var(--ivory-100);
+	}
+
+	.guarantee-desc {
+		font-size: var(--text-sm);
+		color: var(--sage-300);
+		line-height: 1.58;
+	}
+
+	@media (min-width: 48rem) {
+		.section-header-split {
+			grid-template-columns: 1.15fr 0.85fr;
+		}
+		.guarantee-matrix {
+			grid-template-columns: 1fr 1fr;
+		}
+		.guarantee-cell:nth-child(odd) {
+			border-inline-end: 1px solid var(--border-subtle);
+		}
+		.guarantee-cell:nth-last-child(-n + 2) {
+			border-block-end: 0;
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.bento-grid {
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+			gap: var(--space-5);
+		}
+		.bento-span-7 { grid-column: span 7; }
+		.bento-span-5 { grid-column: span 5; }
+		.bento-span-4 { grid-column: span 4; }
+	}
+</style>

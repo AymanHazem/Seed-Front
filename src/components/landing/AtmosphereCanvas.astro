@@ -1,0 +1,53 @@
+---
+---
+
+<div class="atmosphere-layer" aria-hidden="true">
+	<div class="atmosphere-ground"></div>
+	<canvas id="seed-atmosphere-canvas" class="atmosphere-canvas"></canvas>
+	<div class="atmosphere-vignette"></div>
+</div>
+
+<style>
+	.atmosphere-layer {
+		position: fixed;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+		overflow: clip;
+		background-color: #0b1610;
+	}
+
+	/* Deep multi-stop forest canopy depth (never a flat uniform green sheet) */
+	.atmosphere-ground {
+		position: absolute;
+		inset: 0;
+		background:
+			radial-gradient(ellipse 56% 42% at 80% 18%, rgba(212, 225, 87, 0.085), transparent 62%),
+			radial-gradient(ellipse 62% 48% at 14% 24%, rgba(44, 72, 50, 0.32), transparent 64%),
+			radial-gradient(ellipse 68% 52% at 50% 96%, rgba(22, 46, 35, 0.42), transparent 68%),
+			linear-gradient(180deg, #0b1610 0%, #0e1d15 52%, #09130e 100%);
+	}
+
+	.atmosphere-canvas {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		opacity: 0;
+		transition: opacity 640ms var(--ease-out);
+	}
+
+	.atmosphere-canvas[data-ready='true'] {
+		opacity: 1;
+	}
+
+	.atmosphere-vignette {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(
+			ellipse 92% 84% at 50% 48%,
+			transparent 48%,
+			rgba(5, 11, 8, 0.56) 100%
+		);
+	}
+</style>

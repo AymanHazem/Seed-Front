@@ -1,0 +1,93 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	description: string;
+	canonicalPath?: string;
+}
+
+const { title, description, canonicalPath = '/' } = Astro.props;
+const canonicalUrl = new URL(canonicalPath, Astro.site || 'https://spring-seed.dev').toString();
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="theme-color" content="#0F1F17" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="canonical" href={canonicalUrl} />
+
+		<!-- Open Graph -->
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={canonicalUrl} />
+		<meta property="og:site_name" content="Spring Seed" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+
+		<ClientRouter />
+	</head>
+	<body>
+		<a href="#main-content" class="skip-link">Skip to main content</a>
+
+		<div class="offline-banner" data-offline-banner role="status" aria-live="polite" hidden>
+			You are currently offline. Documentation and CLI examples remain readable; downloading projects via <code>start.spring.io</code> requires an internet connection.
+		</div>
+
+		<slot />
+
+		<script>
+			import { initLandingPage, cleanupMotionEngine } from '../scripts/motion-engine';
+
+			const boot = () => {
+				const root = document.querySelector<HTMLElement>('[data-landing-root]');
+				if (root && root.dataset.booted !== 'true') {
+					root.dataset.booted = 'true';
+					initLandingPage();
+				}
+			};
+
+			document.addEventListener('astro:before-swap', () => {
+				const root = document.querySelector<HTMLElement>('[data-landing-root]');
+				if (root) root.dataset.booted = 'false';
+				cleanupMotionEngine();
+			});
+			document.addEventListener('astro:page-load', boot);
+			if (document.readyState !== 'loading') {
+				boot();
+			}
+		</script>
+	</body>
+</html>
+
+<style>
+	.offline-banner {
+		position: fixed;
+		inset-block-end: var(--space-4);
+		inset-inline-start: 50%;
+		transform: translateX(-50%);
+		z-index: 90;
+		max-inline-size: min(92vw, 38rem);
+		padding-block: var(--space-3);
+		padding-inline: var(--space-5);
+		background-color: var(--forest-900);
+		color: var(--ivory-100);
+		border: 1px solid var(--sem-warning);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-elevated);
+		font-size: var(--text-xs);
+		text-align: center;
+	}
+
+	.offline-banner[hidden] {
+		display: none;
+	}
+</style>

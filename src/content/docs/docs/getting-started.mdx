@@ -1,0 +1,75 @@
+---
+title: Getting Started
+description: Install Spring Seed on Linux, macOS, or WSL and scaffold your first Spring Boot project directly from the terminal.
+---
+
+import Callout from '../../../components/docs/Callout.astro';
+
+**Spring Seed** is an interactive CLI tool for Linux, macOS, and WSL that scaffolds Spring Boot projects with [Spring Initializr](https://start.spring.io). Choose your build system, language, Spring Boot version, dependencies, and project metadata without opening a browser. Seed downloads the project, prepares your configuration, and optionally sets up `.env` files and Git.
+
+## Prerequisites
+
+- Linux (`x86_64` / `arm64`), macOS (Apple Silicon / Intel), or WSL
+- Internet access
+- Git installed and configured (optional, only for Git initialization)
+
+No Java installation is needed: Seed ships as a self-contained native binary.
+
+## Install
+
+Run the installer script to download the release matching your OS and CPU architecture:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/AymanHazem/Spring-Seed/main/install.sh | sh
+```
+
+The installer detects your OS and CPU, downloads the matching binary from the latest [GitHub Release](https://github.com/AymanHazem/Spring-Seed/releases), verifies its SHA-256 checksum, installs it to `~/.local/bin/seed`, and adds that directory to your `PATH` if needed.
+
+### Installer Options
+
+Pass environment variables on the `sh` side of the pipe to pin a release or pick a custom directory:
+
+```bash
+# Install a specific version
+curl -fsSL https://raw.githubusercontent.com/AymanHazem/Spring-Seed/main/install.sh | SEED_VERSION=v1.1.0 sh
+
+# Install somewhere else, and don't touch shell rc files
+curl -fsSL https://raw.githubusercontent.com/AymanHazem/Spring-Seed/main/install.sh | SEED_INSTALL_DIR="$HOME/bin" SEED_NO_MODIFY_PATH=1 sh
+```
+
+## Verify Installation
+
+```bash
+seed --version
+# seed 1.1.2
+```
+
+## Install from Source
+
+Building from source requires Maven 3.9+, GraalVM JDK 25 with `native-image`, and GraalVM's native compiler toolchain for your platform. The resulting binary does not require a JVM at runtime.
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/AymanHazem/Spring-Seed.git
+cd Spring-Seed
+
+# 2. Build the native binary (requires GraalVM JDK 25 + native-image).
+# Native compilation can take several minutes.
+mvn -Pnative clean package
+
+# 3. Install globally
+sudo cp target/seed /usr/local/bin/seed
+sudo chmod +x /usr/local/bin/seed
+```
+
+## Uninstall
+
+Delete the binary and the metadata cache, then remove the `# Added by Spring Seed installer` line from your shell rc file:
+
+```bash
+rm ~/.local/bin/seed && rm -rf ~/.cache/seed
+```
+
+<Callout variant="tip" title="First command">
+Run <code>seed</code> with no arguments to launch the 7-step interactive wizard, or run <code>seed init my-app -d web,data-jpa --java 21</code> for one-shot generation.
+</Callout>

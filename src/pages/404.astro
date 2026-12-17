@@ -1,0 +1,137 @@
+---
+import LandingLayout from '../layouts/LandingLayout.astro';
+import AtmosphereCanvas from '../components/landing/AtmosphereCanvas.astro';
+import Navbar from '../components/landing/Navbar.astro';
+import { LINKS } from '../data/seed';
+---
+
+<LandingLayout
+	title="404: Route not found | Spring Seed"
+	description="The requested Spring Seed page could not be found."
+	canonicalPath="/404"
+>
+	<div data-landing-root>
+		<AtmosphereCanvas />
+		<Navbar />
+		<main id="main-content" class="not-found-main">
+			<div class="seed-container not-found-inner">
+				<div class="nf-terminal">
+					<div class="nf-head">
+						<span>seed</span>
+						<span class="nf-status">exit 404</span>
+					</div>
+					<div class="nf-body">
+						<p class="nf-cmd"><span class="nf-prompt">$</span> seed open <span id="nf-path">unknown-route</span></p>
+						<p class="nf-err">✗ Error: Route not found. Did you mean one of these paths?</p>
+						<ul class="nf-list">
+							<li><a href="/">/ (Spring Seed overview)</a></li>
+							<li><a href="/docs/getting-started/">/docs/getting-started/</a></li>
+							<li><a href="/docs/cli-reference/">/docs/cli-reference/</a></li>
+							<li><a href={LINKS.github} target="_blank" rel="noopener noreferrer">github.com/AymanHazem/Spring-Seed</a></li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="nf-actions">
+					<a href="/" class="btn-primary">Return to home</a>
+					<a href="/docs/getting-started/" class="btn-secondary">Open documentation</a>
+				</div>
+			</div>
+		</main>
+	</div>
+
+	<script>
+		const el = document.getElementById('nf-path');
+		if (el && window.location?.pathname) {
+			el.textContent = window.location.pathname;
+		}
+	</script>
+</LandingLayout>
+
+<style>
+	.not-found-main {
+		position: relative;
+		z-index: 1;
+		min-block-size: calc(100svh - 4.25rem);
+		display: flex;
+		align-items: center;
+		padding-block: var(--space-16);
+	}
+
+	.not-found-inner {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-8);
+	}
+
+	.nf-terminal {
+		inline-size: min(100%, 40rem);
+		background-color: var(--ink-900);
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-terminal);
+		overflow: clip;
+		font-family: var(--font-mono);
+	}
+
+	.nf-head {
+		display: flex;
+		justify-content: space-between;
+		padding-block: var(--space-3);
+		padding-inline: var(--space-5);
+		background-color: var(--forest-900);
+		border-block-end: 1px solid var(--border-subtle);
+		font-size: var(--text-xs);
+		color: var(--parchment-200);
+	}
+
+	.nf-status {
+		color: var(--sem-error);
+		font-weight: 600;
+	}
+
+	.nf-body {
+		padding: var(--space-6);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+		font-size: var(--text-sm);
+	}
+
+	.nf-prompt {
+		color: var(--sprout-400);
+		margin-inline-end: var(--space-2);
+	}
+
+	.nf-cmd {
+		color: var(--ivory-100);
+	}
+
+	.nf-err {
+		color: var(--sem-error);
+	}
+
+	.nf-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.nf-list a {
+		color: var(--sprout-400);
+		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		min-block-size: 36px;
+	}
+
+	.nf-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+	}
+</style>

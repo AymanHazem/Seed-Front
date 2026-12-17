@@ -1,0 +1,361 @@
+---
+import { WIZARD_STEPS } from '../../data/seed';
+---
+
+<section class="seed-section wizard-section" id="wizard" aria-labelledby="wizard-heading" data-wizard-section>
+	<div class="seed-container">
+		<div class="wizard-header" data-section-head>
+			<h2 id="wizard-heading" class="section-title" data-section-title>Seven prompts from empty folder to running project.</h2>
+			<p class="wizard-intro" data-section-lead>
+				Run <code>seed</code> with no arguments. Press <code>Enter</code> to accept defaults in single-choice and metadata prompts. YAML, <code>.env</code>, and Git default to Yes; enter <code>n</code> or <code>no</code> to skip.
+			</p>
+		</div>
+
+		<div class="wizard-stage" data-wizard-pin>
+			<div class="wizard-steps-col">
+				<div class="wizard-progress-rail" aria-hidden="true">
+					<div class="wizard-progress-fill" data-wizard-progress></div>
+				</div>
+
+				<ol class="wizard-steps-list" role="list">
+					{WIZARD_STEPS.map((s, idx) => (
+						<li class="wizard-step-li">
+							<button
+								type="button"
+								class="wizard-step-btn"
+								data-wizard-step={idx}
+								aria-current={idx === 0 ? 'step' : undefined}
+								aria-controls="wizard-live-terminal"
+							>
+								<span class="step-num" aria-hidden="true">{s.step}</span>
+								<span class="step-text">
+									<span class="step-title">{s.title}</span>
+									<span class="step-summary">{s.summary}</span>
+								</span>
+							</button>
+						</li>
+					))}
+				</ol>
+			</div>
+
+			<div class="wizard-terminal-col">
+				<div class="wizard-terminal-frame" id="wizard-live-terminal" aria-live="polite" data-root-anchor>
+					<div class="wizard-term-head">
+						<span class="wizard-term-cmd">$ seed</span>
+						<span class="wizard-term-counter" data-wizard-counter>Step 1 of 7</span>
+					</div>
+
+					<div class="wizard-term-panels">
+						{WIZARD_STEPS.map((s, idx) => (
+							<div
+								class="wizard-term-panel"
+								data-wizard-panel={idx}
+								data-active={idx === 0 ? 'true' : 'false'}
+								hidden={idx !== 0}
+							>
+								<div class="wterm-prompt">{s.terminalPrompt}</div>
+								<div class="wterm-lines">
+									{s.terminalLines.map((line) => (
+										<div class={`wterm-line wterm-line--${line.tone || 'muted'}`}>{line.text}</div>
+									))}
+								</div>
+								<p class="wterm-detail">{s.detail}</p>
+							</div>
+						))}
+					</div>
+
+					<div class="wizard-term-foot">
+						<span>Generated project Java version is independent of Seed's native binary.</span>
+						<a href="/docs/interactive-wizard/" class="wterm-docs-link">Full wizard guide</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.wizard-section {
+		z-index: 1;
+		background:
+			radial-gradient(ellipse 56% 46% at 84% 52%, rgba(62, 90, 63, 0.16), transparent 70%),
+			rgba(7, 15, 11, 0.52);
+	}
+
+	.wizard-header {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+		margin-block-end: var(--space-10);
+		max-inline-size: 46rem;
+	}
+
+	.section-title {
+		font-size: var(--text-3xl);
+		font-weight: 500;
+		line-height: 1.1;
+		letter-spacing: -0.025em;
+	}
+
+	.wizard-intro {
+		font-size: var(--text-base);
+		color: var(--sage-300);
+	}
+
+	.wizard-intro code {
+		background-color: var(--forest-900);
+		color: var(--ivory-100);
+		padding-inline: 0.32em;
+		padding-block: 0.08em;
+		border-radius: var(--radius-xs);
+		font-size: 0.88em;
+	}
+
+	.wizard-stage {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-8);
+		align-items: start;
+	}
+
+	.wizard-steps-col,
+	.wizard-terminal-col {
+		min-inline-size: 0;
+	}
+
+	.wizard-steps-col {
+		position: relative;
+		padding-inline-start: var(--space-6);
+	}
+
+	.wizard-progress-rail {
+		position: absolute;
+		inset-inline-start: 0.5rem;
+		inset-block-start: 0.75rem;
+		inset-block-end: 0.75rem;
+		inline-size: 2px;
+		background-color: var(--border-subtle);
+		border-radius: var(--radius-pill);
+		overflow: hidden;
+	}
+
+	.wizard-progress-fill {
+		inline-size: 100%;
+		block-size: 100%;
+		background-color: var(--sprout-400);
+		transform-origin: top center;
+		transform: scaleY(0.143);
+		transition: transform var(--dur-base) var(--ease-out);
+	}
+
+	.wizard-steps-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.wizard-step-btn {
+		inline-size: 100%;
+		display: flex;
+		align-items: flex-start;
+		gap: var(--space-4);
+		text-align: start;
+		min-block-size: 56px;
+		padding-block: var(--space-3);
+		padding-inline: var(--space-4);
+		background-color: transparent;
+		border: 1px solid transparent;
+		border-radius: var(--radius-md);
+		color: var(--sage-300);
+		transition:
+			background-color var(--dur-fast) var(--ease-out),
+			border-color var(--dur-fast) var(--ease-out),
+			color var(--dur-fast) var(--ease-out),
+			transform var(--dur-fast) var(--ease-out);
+	}
+
+	.wizard-step-btn:active {
+		transform: scale(0.99);
+	}
+
+	.wizard-step-btn[aria-current='step'] {
+		background-color: var(--ink-900);
+		border-color: var(--moss-700);
+		color: var(--ivory-100);
+	}
+
+	.step-num {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		inline-size: 28px;
+		block-size: 28px;
+		border-radius: var(--radius-xs);
+		border: 1px solid var(--border-default);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		flex-shrink: 0;
+		margin-block-start: 0.1rem;
+		transition:
+			background-color var(--dur-fast) var(--ease-out),
+			border-color var(--dur-fast) var(--ease-out),
+			color var(--dur-fast) var(--ease-out);
+	}
+
+	.wizard-step-btn[aria-current='step'] .step-num {
+		background-color: var(--sprout-400);
+		border-color: var(--sprout-400);
+		color: var(--ink-950);
+	}
+
+	.step-text {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+	}
+
+	.step-title {
+		font-family: var(--font-sans);
+		font-size: var(--text-base);
+		font-weight: 600;
+		color: inherit;
+	}
+
+	.step-summary {
+		font-size: var(--text-xs);
+		color: var(--sage-300);
+		line-height: 1.45;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.wizard-step-btn:hover {
+			background-color: rgba(20, 40, 30, 0.7);
+			color: var(--ivory-100);
+		}
+	}
+
+	.wizard-terminal-col {
+		position: sticky;
+		inset-block-start: 6rem;
+	}
+
+	.wizard-terminal-frame {
+		background-color: rgba(13, 27, 20, 0.86);
+		border: 1px solid rgba(107, 127, 103, 0.36);
+		border-radius: var(--radius-md);
+		box-shadow:
+			inset 0 1px 0 rgba(237, 240, 230, 0.08),
+			var(--shadow-terminal);
+		overflow: clip;
+	}
+
+	.wizard-term-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-block: var(--space-3);
+		padding-inline: var(--space-5);
+		background-color: var(--forest-900);
+		border-block-end: 1px solid var(--border-subtle);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+	}
+
+	.wizard-term-cmd {
+		color: var(--sprout-400);
+		font-weight: 600;
+	}
+
+	.wizard-term-counter {
+		color: var(--parchment-200);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.wizard-term-panels {
+		padding: var(--space-6);
+		min-block-size: 17.5rem;
+	}
+
+	.wizard-term-panel {
+		animation: wizard-swap 260ms var(--ease-out) both;
+	}
+
+	@keyframes wizard-swap {
+		from { opacity: 0; transform: translateY(8px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	.wterm-prompt {
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		color: var(--ivory-100);
+		font-weight: 600;
+		margin-block-end: var(--space-4);
+	}
+
+	.wterm-lines {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding: var(--space-4);
+		background-color: var(--ink-950);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-sm);
+		font-family: var(--font-mono);
+		font-size: clamp(0.75rem, 0.72rem + 0.14vw, 0.84rem);
+		line-height: 1.6;
+		overflow-x: auto;
+	}
+
+	.wterm-line--muted { color: var(--sage-300); }
+	.wterm-line--emphasis { color: var(--ivory-100); }
+	.wterm-line--accent { color: var(--sprout-400); font-weight: 600; }
+	.wterm-line--success { color: var(--sem-success); font-weight: 600; }
+
+	.wterm-detail {
+		margin-block-start: var(--space-5);
+		font-size: var(--text-sm);
+		color: var(--parchment-200);
+		line-height: 1.6;
+	}
+
+	.wizard-term-foot {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		padding-block: var(--space-3);
+		padding-inline: var(--space-5);
+		background-color: rgba(15, 31, 23, 0.65);
+		border-block-start: 1px solid var(--border-subtle);
+		font-size: var(--text-xs);
+		color: var(--sage-300);
+	}
+
+	.wterm-docs-link {
+		color: var(--sprout-400);
+		font-weight: 600;
+		text-decoration: none;
+		min-block-size: 36px;
+		display: inline-flex;
+		align-items: center;
+	}
+
+	@media (min-width: 60rem) {
+		.wizard-stage {
+			grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+			gap: var(--space-10);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.wizard-term-panel {
+			animation: none;
+		}
+	}
+</style>

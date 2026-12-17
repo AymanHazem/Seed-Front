@@ -1,0 +1,468 @@
+---
+import { INSTALL_COMMANDS } from '../../data/seed';
+---
+
+<section class="hero-section" id="top" aria-labelledby="hero-heading">
+	<div class="seed-container hero-grid">
+		<div class="hero-copy">
+			<h1 id="hero-heading" class="hero-title">
+				<span class="reveal-line-wrap"><span class="reveal-line" data-hero-line>Spring Boot projects</span></span>
+				<span class="reveal-line-wrap"><span class="reveal-line" data-hero-line>in seconds, without</span></span>
+				<span class="reveal-line-wrap"><span class="reveal-line hero-title-accent" data-hero-line>leaving the terminal.</span></span>
+			</h1>
+
+			<p class="hero-lead" data-hero-fade>
+				Spring Seed is a self-contained native CLI for Linux, macOS, and WSL that scaffolds projects directly from
+				<code class="inline-host">start.spring.io</code>. Fuzzy dependency search, YAML migration,
+				<code>.env</code> bootstrapping, and Git setup, with no Java runtime required.
+			</p>
+
+			<div class="hero-install-block" data-hero-fade>
+				<div class="install-bar" role="region" aria-label="Install Spring Seed command">
+					<span class="install-prompt" aria-hidden="true">$</span>
+					<code class="install-cmd" id="hero-install-cmd">{INSTALL_COMMANDS.curl}</code>
+					<button
+						type="button"
+						class="copy-btn install-copy-btn"
+						data-copy={INSTALL_COMMANDS.curl}
+						aria-label="Copy install command"
+					>
+						<svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+							<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+						</svg>
+						<svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<polyline points="20 6 9 17 4 12" />
+						</svg>
+						<span class="copy-label">Copy</span>
+					</button>
+				</div>
+
+				<div class="hero-secondary-row">
+					<a href="/docs/getting-started/" class="btn-secondary">Read documentation</a>
+					<a href="#wizard" class="hero-text-link">See 7-step wizard</a>
+				</div>
+			</div>
+
+			<ul class="platform-facts" aria-label="Supported platforms" data-hero-fade>
+				<li>Linux x86_64 &amp; arm64</li>
+				<li>macOS Apple Silicon &amp; Intel</li>
+				<li>WSL</li>
+				<li>No Java needed</li>
+			</ul>
+		</div>
+
+		<div class="hero-stage" data-hero-stage>
+			<!-- Bioluminescent Seed -> Project Tree Growth SVG -->
+			<div class="growth-canopy" aria-hidden="true">
+				<svg
+					class="growth-svg"
+					viewBox="0 0 560 156"
+					fill="none"
+					xmlns="http://www.w3.org/2000/svg"
+					data-growth-svg
+				>
+					<!-- Soft radial anchor behind seed origin -->
+					<defs>
+						<radialGradient id="seed-halo" cx="50%" cy="50%" r="50%">
+							<stop offset="0%" stop-color="#D4E157" stop-opacity="0.34" />
+							<stop offset="60%" stop-color="#3E5A3F" stop-opacity="0.1" />
+							<stop offset="100%" stop-color="#0F1F17" stop-opacity="0" />
+						</radialGradient>
+					</defs>
+					<circle cx="280" cy="134" r="56" fill="url(#seed-halo)" data-seed-halo />
+
+					<!-- Branching SVG paths growing upward from the seed point -->
+					<path class="growth-branch" data-branch d="M280 134 C280 104 280 92 280 56" stroke="#6B7F67" stroke-width="1.5" stroke-linecap="round" />
+					<path class="growth-branch" data-branch d="M280 122 C240 112 192 98 134 62" stroke="#6B7F67" stroke-width="1.4" stroke-linecap="round" />
+					<path class="growth-branch" data-branch d="M280 122 C320 112 368 98 426 62" stroke="#6B7F67" stroke-width="1.4" stroke-linecap="round" />
+					<path class="growth-branch" data-branch d="M196 94 C146 86 96 62 56 36" stroke="#3E5A3F" stroke-width="1.25" stroke-linecap="round" />
+					<path class="growth-branch" data-branch d="M364 94 C414 86 464 62 504 36" stroke="#3E5A3F" stroke-width="1.25" stroke-linecap="round" />
+					<path class="growth-branch" data-branch d="M280 92 C256 72 232 54 206 30" stroke="#6B7F67" stroke-width="1.25" stroke-linecap="round" />
+					<path class="growth-branch" data-branch d="M280 92 C304 72 328 54 354 30" stroke="#6B7F67" stroke-width="1.25" stroke-linecap="round" />
+
+					<!-- Seed Origin Point -->
+					<circle cx="280" cy="134" r="6" fill="#D4E157" data-seed-point />
+					<circle cx="280" cy="134" r="12" stroke="#D4E157" stroke-opacity="0.45" stroke-width="1.2" data-seed-ring />
+
+					<!-- Illuminated Project Tree Nodes -->
+					<g class="tree-node-group" data-growth-node>
+						<circle cx="56" cy="36" r="4" fill="#D4E157" />
+						<text x="56" y="20" text-anchor="middle" fill="#C7CBB8" font-family="JetBrains Mono Variable, monospace" font-size="11">pom.xml</text>
+					</g>
+					<g class="tree-node-group" data-growth-node>
+						<circle cx="134" cy="62" r="4" fill="#D4E157" />
+						<text x="134" y="47" text-anchor="middle" fill="#EDF0E6" font-family="JetBrains Mono Variable, monospace" font-size="11">src/main/java</text>
+					</g>
+					<g class="tree-node-group" data-growth-node>
+						<circle cx="206" cy="30" r="3.5" fill="#7EE081" />
+						<text x="206" y="15" text-anchor="middle" fill="#9EB09A" font-family="JetBrains Mono Variable, monospace" font-size="10.5">OrderServiceApp.java</text>
+					</g>
+					<g class="tree-node-group" data-growth-node>
+						<circle cx="280" cy="56" r="4.5" fill="#D4E157" />
+						<text x="280" y="42" text-anchor="middle" fill="#D4E157" font-family="JetBrains Mono Variable, monospace" font-size="11.5" font-weight="600">order-service/</text>
+					</g>
+					<g class="tree-node-group" data-growth-node>
+						<circle cx="354" cy="30" r="3.5" fill="#7EE081" />
+						<text x="354" y="15" text-anchor="middle" fill="#9EB09A" font-family="JetBrains Mono Variable, monospace" font-size="10.5">application.yml</text>
+					</g>
+					<g class="tree-node-group" data-growth-node>
+						<circle cx="426" cy="62" r="4" fill="#D4E157" />
+						<text x="426" y="47" text-anchor="middle" fill="#EDF0E6" font-family="JetBrains Mono Variable, monospace" font-size="11">.env &amp; .gitignore</text>
+					</g>
+					<g class="tree-node-group" data-growth-node>
+						<circle cx="504" cy="36" r="4" fill="#D4E157" />
+						<text x="504" y="20" text-anchor="middle" fill="#C7CBB8" font-family="JetBrains Mono Variable, monospace" font-size="11">.git/</text>
+					</g>
+				</svg>
+			</div>
+
+			<!-- Live CLI Output Terminal -->
+			<div class="hero-terminal" data-hero-terminal data-root-anchor>
+				<div class="terminal-bar">
+					<div class="terminal-meta">
+						<span class="terminal-badge">zsh</span>
+						<span class="terminal-path">~/workspace</span>
+					</div>
+					<button
+						type="button"
+						class="terminal-pause-btn"
+						data-terminal-toggle
+						aria-pressed="false"
+						aria-label="Pause terminal playback"
+					>
+						Pause
+					</button>
+				</div>
+
+				<div class="terminal-body" aria-live="off">
+					<div class="term-cmd-line">
+						<span class="term-prompt">$</span>
+						<span class="term-typed" data-term-typed>seed init order-service -d web,data-jpa,postgresql,lombok</span><span class="terminal-cursor" aria-hidden="true"></span>
+					</div>
+
+					<div class="term-output" data-term-output>
+						<div class="term-line term-line--muted" data-term-step="1">Using cached Initializr metadata (~/.cache/seed/metadata.json)</div>
+						<div class="term-line term-line--accent" data-term-step="2">Resolved dependencies (4): web, data-jpa, postgresql, lombok</div>
+						<div class="term-line term-line--muted" data-term-step="3">Downloading from start.spring.io ... extracting ./order-service</div>
+						<div class="term-line term-line--muted" data-term-step="4">Migrating application.properties -&gt; application.yml</div>
+						<div class="term-tree" data-term-step="5">
+							<div class="term-line term-line--success">✓ Project scaffolded at ./order-service</div>
+							<pre class="term-tree-pre">order-service/
+├── pom.xml
+└── src/main/
+    ├── java/com/acme/order/OrderApp.java
+    └── resources/application.yml</pre>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.hero-section {
+		position: relative;
+		z-index: 1;
+		padding-block-start: clamp(1.75rem, 3.8vw, 3.25rem);
+		padding-block-end: clamp(2.5rem, 5vw, 4.5rem);
+		min-block-size: calc(100svh - 4.25rem);
+		display: flex;
+		align-items: center;
+	}
+
+	.hero-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: clamp(2rem, 4vw, 3.5rem);
+		align-items: center;
+	}
+
+	.hero-copy {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-5);
+		min-inline-size: 0;
+	}
+
+	.hero-title {
+		font-size: var(--text-display);
+		font-weight: 500;
+		line-height: 1.04;
+		letter-spacing: -0.03em;
+		color: var(--ivory-100);
+	}
+
+	.hero-title-accent {
+		color: var(--sprout-400);
+		font-style: italic;
+	}
+
+	.hero-lead {
+		font-size: var(--text-lg);
+		line-height: 1.62;
+		color: var(--parchment-200);
+		max-inline-size: 54ch;
+	}
+
+	.inline-host {
+		color: var(--ivory-100);
+		background-color: var(--forest-900);
+		padding-inline: 0.35em;
+		padding-block: 0.1em;
+		border-radius: var(--radius-xs);
+		font-size: 0.9em;
+	}
+
+	.hero-install-block {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+		max-inline-size: 40rem;
+	}
+
+	.install-bar {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding-block: var(--space-2);
+		padding-inline-start: var(--space-4);
+		padding-inline-end: var(--space-2);
+		background-color: var(--ink-900);
+		border: 1px solid var(--moss-700);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-elevated);
+	}
+
+	.install-prompt {
+		font-family: var(--font-mono);
+		color: var(--sprout-400);
+		font-weight: 600;
+		flex-shrink: 0;
+	}
+
+	.install-cmd {
+		flex: 1;
+		min-inline-size: 0;
+		overflow-x: auto;
+		white-space: nowrap;
+		scrollbar-width: none;
+		font-size: var(--text-xs);
+		color: var(--ivory-100);
+		padding-block: var(--space-1);
+	}
+
+	.install-cmd::-webkit-scrollbar {
+		display: none;
+	}
+
+	.install-copy-btn {
+		flex-shrink: 0;
+		background-color: var(--sprout-400);
+		color: var(--ink-950);
+		border-color: var(--sprout-400);
+		font-weight: 600;
+	}
+
+	.install-copy-btn[data-copied='true'] {
+		background-color: var(--forest-900);
+		color: var(--sprout-400);
+		border-color: var(--sprout-400);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.install-copy-btn:hover {
+			background-color: var(--sprout-300);
+			color: var(--ink-950);
+			border-color: var(--sprout-300);
+		}
+		.install-copy-btn[data-copied='true']:hover {
+			background-color: var(--forest-800);
+			color: var(--sprout-400);
+		}
+	}
+
+	.hero-secondary-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-4);
+	}
+
+	.hero-text-link {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: 44px;
+		padding-inline: var(--space-2);
+		color: var(--parchment-200);
+		font-size: var(--text-sm);
+		font-weight: 500;
+		text-decoration: underline;
+		text-decoration-color: var(--moss-700);
+		transition: color var(--dur-fast) var(--ease-out), text-decoration-color var(--dur-fast) var(--ease-out);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.hero-text-link:hover {
+			color: var(--sprout-400);
+			text-decoration-color: var(--sprout-400);
+		}
+	}
+
+	.platform-facts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-5);
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		padding-block-start: var(--space-2);
+		border-block-start: 1px solid var(--border-subtle);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		color: var(--sage-300);
+	}
+
+	.hero-stage {
+		display: flex;
+		flex-direction: column;
+		gap: 0;
+		min-inline-size: 0;
+	}
+
+	.growth-canopy {
+		inline-size: 100%;
+		margin-block-end: -12px;
+		position: relative;
+		z-index: 2;
+	}
+
+	.growth-svg {
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+		overflow: visible;
+	}
+
+	.hero-terminal {
+		position: relative;
+		z-index: 1;
+		background-color: rgba(13, 27, 20, 0.86);
+		border: 1px solid rgba(107, 127, 103, 0.38);
+		border-radius: var(--radius-md);
+		box-shadow:
+			inset 0 1px 0 rgba(237, 240, 230, 0.08),
+			var(--shadow-terminal);
+		overflow: clip;
+	}
+
+	.terminal-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-block: var(--space-2);
+		padding-inline: var(--space-4);
+		background-color: var(--forest-900);
+		border-block-end: 1px solid var(--border-subtle);
+	}
+
+	.terminal-meta {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+	}
+
+	.terminal-badge {
+		color: var(--sprout-400);
+		font-weight: 600;
+	}
+
+	.terminal-path {
+		color: var(--sage-300);
+	}
+
+	.terminal-pause-btn {
+		min-block-size: 32px;
+		padding-inline: var(--space-3);
+		background-color: var(--ink-950);
+		color: var(--parchment-200);
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.terminal-pause-btn:hover {
+			border-color: var(--sprout-400);
+			color: var(--sprout-400);
+		}
+	}
+
+	.terminal-body {
+		padding: var(--space-5);
+		font-family: var(--font-mono);
+		font-size: clamp(0.75rem, 0.72rem + 0.16vw, 0.84rem);
+		line-height: 1.65;
+		min-block-size: 16.5rem;
+	}
+
+	.term-cmd-line {
+		color: var(--ivory-100);
+		margin-block-end: var(--space-4);
+		word-break: break-word;
+	}
+
+	.term-prompt {
+		color: var(--sprout-400);
+		margin-inline-end: var(--space-2);
+		font-weight: 600;
+	}
+
+	.term-output {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.term-line {
+		transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+	}
+
+	.term-line--muted {
+		color: var(--sage-300);
+	}
+
+	.term-line--accent {
+		color: var(--sprout-400);
+	}
+
+	.term-line--success {
+		color: var(--sem-success);
+		font-weight: 600;
+	}
+
+	.term-tree {
+		margin-block-start: var(--space-2);
+		padding-block-start: var(--space-3);
+		border-block-start: 1px solid var(--border-subtle);
+	}
+
+	.term-tree-pre {
+		margin: var(--space-2) 0 0;
+		color: var(--parchment-200);
+		overflow-x: auto;
+		line-height: 1.55;
+	}
+
+	@media (min-width: 64rem) {
+		.hero-grid {
+			grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+			gap: var(--space-12);
+		}
+	}
+</style>

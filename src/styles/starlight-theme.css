@@ -1,0 +1,213 @@
+@layer base, starlight, theme, components, utilities;
+
+@import '@fontsource-variable/fraunces';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@astrojs/starlight-tailwind';
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import './tokens.css';
+
+/* Unlayered Starlight theme overrides so Bioluminescent Terminal tokens always win over @astrojs/starlight-tailwind defaults */
+:root,
+:root[data-theme='dark'],
+:root[data-theme='light'] {
+	--sl-font: var(--font-sans);
+	--sl-font-mono: var(--font-mono);
+
+	--sl-color-white: #EDF0E6;
+	--sl-color-gray-1: #C7CBB8;
+	--sl-color-gray-2: #9EB09A;
+	--sl-color-gray-3: #9EB09A;
+	--sl-color-gray-4: #3E5A3F;
+	--sl-color-gray-5: #2A4234;
+	--sl-color-gray-6: #14281E;
+	--sl-color-black: #0F1F17;
+
+	--sl-color-bg: #0F1F17;
+	--sl-color-bg-nav: rgba(15, 31, 23, 0.86);
+	--sl-color-bg-sidebar: #12231B;
+	--sl-color-bg-inline-code: #1E3A2E;
+	--sl-color-hairline-light: rgba(107, 127, 103, 0.24);
+	--sl-color-hairline: rgba(107, 127, 103, 0.2);
+	--sl-color-hairline-shade: rgba(4, 11, 8, 0.65);
+
+	--sl-color-accent-low: rgba(212, 225, 87, 0.14);
+	--sl-color-accent: #D4E157;
+	--sl-color-accent-high: #E2EC7E;
+
+	--sl-color-text-accent: #D4E157;
+	--sl-color-text-invert: #0F1F17;
+
+	--sl-nav-height: 4.25rem;
+	--sl-content-width: 52rem;
+}
+
+body {
+	background-color: var(--ink-950);
+	color: var(--parchment-200);
+	background-image:
+		radial-gradient(ellipse 65% 40% at 82% 0%, rgba(212, 225, 87, 0.065), transparent 60%),
+		radial-gradient(ellipse 50% 40% at 10% 100%, rgba(30, 58, 46, 0.3), transparent 65%);
+	background-attachment: fixed;
+}
+
+header.header {
+	background-color: rgba(11, 23, 17, 0.84);
+	backdrop-filter: blur(14px);
+	-webkit-backdrop-filter: blur(14px);
+	border-block-end: 1px solid rgba(107, 127, 103, 0.28);
+	box-shadow:
+		inset 0 -1px 0 rgba(237, 240, 230, 0.04),
+		0 10px 28px rgba(3, 9, 6, 0.42);
+}
+
+.sidebar-pane {
+	background-color: #12231B;
+	border-inline-end: 1px solid var(--border-subtle);
+}
+
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+h1#_top {
+	font-family: var(--font-display);
+	color: var(--ivory-100);
+	font-variation-settings: 'SOFT' 35, 'WONK' 0;
+	letter-spacing: -0.02em;
+}
+
+.sl-markdown-content a:not(.sl-anchor-link) {
+	color: var(--sprout-400);
+	text-underline-offset: 0.22em;
+}
+
+.sl-markdown-content a:not(.sl-anchor-link):hover {
+	color: var(--sprout-300);
+}
+
+.sl-markdown-content code:not(pre code) {
+	background-color: var(--forest-900);
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-xs);
+	padding-inline: 0.35em;
+	padding-block: 0.12em;
+	color: var(--ivory-100);
+	font-size: 0.88em;
+}
+
+.expressive-code .frame {
+	border-radius: var(--radius-md);
+	overflow: clip;
+	border: 1px solid var(--border-default);
+}
+
+.expressive-code pre {
+	background-color: #13261D !important;
+}
+
+.expressive-code .header {
+	background-color: #1E3A2E !important;
+	border-block-end: 1px solid var(--border-subtle) !important;
+}
+
+/* Sidebar active item in Bioluminescent Lime */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+	background-color: rgba(212, 225, 87, 0.14);
+	color: var(--sprout-400);
+	border: 1px solid rgba(212, 225, 87, 0.32);
+	font-weight: 600;
+	border-radius: var(--radius-sm);
+}
+
+.sidebar-content a {
+	min-block-size: 44px;
+	display: flex;
+	align-items: center;
+	color: var(--parchment-200);
+	border-radius: var(--radius-sm);
+	transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.sidebar-content a:hover {
+	color: var(--ivory-100);
+	background-color: rgba(30, 58, 46, 0.55);
+}
+
+/* Mobile touch target compliance for Starlight controls */
+site-search button,
+.sl-anchor-link {
+	min-inline-size: 44px;
+	min-block-size: 44px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+@media (max-width: 49.999rem) {
+	starlight-menu-button button {
+		min-inline-size: 44px;
+		min-block-size: 44px;
+		background-color: var(--ink-900);
+		color: var(--ivory-100);
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-sm);
+		box-shadow: none;
+	}
+}
+
+/* Right-hand TOC animated active indicator */
+starlight-toc {
+	position: relative;
+}
+
+starlight-toc ul {
+	position: relative;
+}
+
+starlight-toc a {
+	min-block-size: 36px;
+	display: flex;
+	align-items: center;
+}
+
+starlight-toc a[aria-current='true'] {
+	color: var(--sprout-400);
+	font-weight: 600;
+}
+
+.seed-toc-indicator {
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block-start: 0;
+	inline-size: 2px;
+	border-radius: var(--radius-pill);
+	background-color: var(--sprout-400);
+	pointer-events: none;
+	opacity: 0;
+	transition:
+		transform var(--dur-base) var(--ease-out),
+		block-size var(--dur-base) var(--ease-out),
+		opacity var(--dur-fast) var(--ease-out);
+}
+
+a[href],
+button:not(:disabled),
+summary {
+	cursor: pointer;
+}
+
+:focus-visible {
+	outline: 2px solid var(--sprout-400);
+	outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.seed-toc-indicator {
+		transition: none;
+	}
+}

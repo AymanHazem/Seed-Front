@@ -1,0 +1,117 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import { LINKS } from '../../data/seed';
+---
+
+<Default><slot /></Default>
+
+<div class="seed-docs-colophon">
+	<span>Spring Seed · MIT License</span>
+	<div class="colophon-links">
+		<a href={LINKS.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+		<a href={LINKS.releases} target="_blank" rel="noopener noreferrer">Releases</a>
+		<a href={LINKS.author} target="_blank" rel="noopener noreferrer">Ayman Hazem</a>
+	</div>
+</div>
+
+<script>
+	function initDocsEnhancements() {
+		const toc = document.querySelector('starlight-toc');
+		if (toc) {
+			const list = toc.querySelector('ul');
+			if (list && !list.querySelector('.seed-toc-indicator')) {
+				const indicator = document.createElement('span');
+				indicator.className = 'seed-toc-indicator';
+				indicator.setAttribute('aria-hidden', 'true');
+				list.appendChild(indicator);
+
+				const syncIndicator = () => {
+					const active = list.querySelector('a[aria-current="true"]') as HTMLElement | null;
+					if (!active) {
+						indicator.style.opacity = '0';
+						return;
+					}
+					const listRect = list.getBoundingClientRect();
+					const activeRect = active.getBoundingClientRect();
+					const y = activeRect.top - listRect.top;
+					indicator.style.opacity = '1';
+					indicator.style.blockSize = `${Math.max(activeRect.height - 6, 16)}px`;
+					indicator.style.transform = `translateY(${y + 3}px)`;
+				};
+
+				const observer = new MutationObserver(syncIndicator);
+				observer.observe(list, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+				window.addEventListener('resize', syncIndicator, { passive: true });
+				requestAnimationFrame(syncIndicator);
+			}
+		}
+
+		// Smooth anchor scrolling inside docs (honoring reduced motion)
+		const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		document.querySelectorAll('.sl-markdown-content a[href^="#"], starlight-toc a[href^="#"]').forEach((anchor) => {
+			anchor.addEventListener('click', (e) => {
+				const href = anchor.getAttribute('href');
+				if (!href || href === '#') return;
+				const target = document.getElementById(href.slice(1));
+				if (target) {
+					e.preventDefault();
+					target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+					history.replaceState(null, '', href);
+				}
+			});
+		});
+
+		// Gentle callout entrance via IntersectionObserver
+		const callouts = document.querySelectorAll('.seed-callout');
+		if (!prefersReduced && callouts.length > 0) {
+			const io = new IntersectionObserver(
+				(entries) => {
+					entries.forEach((entry) => {
+						if (entry.isIntersecting) {
+							entry.target.setAttribute('data-visible', 'true');
+							io.unobserve(entry.target);
+						}
+					});
+				},
+				{ threshold: 0.15 },
+			);
+			callouts.forEach((el) => io.observe(el));
+		} else {
+			callouts.forEach((el) => el.setAttribute('data-visible', 'true'));
+		}
+	}
+
+	document.addEventListener('astro:page-load', initDocsEnhancements);
+	if (document.readyState !== 'loading') initDocsEnhancements();
+</script>
+
+<style>
+	.seed-docs-colophon {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		margin-block-start: var(--space-8);
+		padding-block-start: var(--space-5);
+		border-block-start: 1px solid var(--border-subtle);
+		font-size: var(--text-xs);
+		color: var(--sage-300);
+	}
+
+	.colophon-links {
+		display: flex;
+		gap: var(--space-4);
+	}
+
+	.colophon-links a {
+		color: var(--parchment-200);
+		text-decoration: none;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.colophon-links a:hover {
+			color: var(--sprout-400);
+		}
+	}
+</style>

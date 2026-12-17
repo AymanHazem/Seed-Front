@@ -1,0 +1,43 @@
+---
+title: Metadata Cache & Updates
+description: Understand Spring Seed's one-hour local Initializr metadata cache and 24-hour background update checks.
+---
+
+import Callout from '../../../components/docs/Callout.astro';
+
+## Metadata Cache
+
+Spring Seed caches Spring Initializr metadata locally so consecutive runs feel immediate without hitting `start.spring.io` on every prompt.
+
+| Setting | Value |
+|---|---|
+| Cache file | `~/.cache/seed/metadata.json` |
+| Freshness period | **1 hour**, based on the cache file's modification time |
+| Force refresh | `seed --refresh` or `seed -r` |
+
+Seed validates metadata before using it. A fresh, valid cache avoids a metadata request. An expired, invalid, or missing cache triggers a fetch; `--refresh` also triggers a fetch regardless of age.
+
+If a refresh fails and valid cached metadata is available, Seed falls back to that cache, even with `--refresh`. If neither the fetch nor the cache is usable, it reports an error.
+
+<Callout variant="note" title="Network still required for project download">
+Caching does not make project generation offline: downloading the generated project ZIP still requires access to <code>start.spring.io</code>.
+</Callout>
+
+## Automatic Update Checks
+
+Seed periodically checks for new releases on GitHub in the background:
+
+- **Periodic check**: Runs asynchronously once every 24 hours without slowing down command execution, caching state in `~/.cache/seed/update-check.json`. If a new version is available, a friendly upgrade banner is displayed.
+- **Manual check**: Run `seed update` (or `seed update --force` to bypass cache) anytime to verify your version against GitHub Releases.
+- **Opt-out**: Disable background checks in scripts or CI environments with `SEED_NO_UPDATE_CHECK=1` or `CI=true`.
+
+```bash
+# Check manually against GitHub Releases
+seed update
+
+# Bypass the 24-hour cache
+seed update --force
+
+# Disable background checks in CI or scripts
+SEED_NO_UPDATE_CHECK=1 seed init my-app -d web
+```

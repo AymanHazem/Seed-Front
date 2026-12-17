@@ -1,0 +1,107 @@
+---
+interface Props {
+	variant: 'tip' | 'note' | 'important';
+	title?: string;
+}
+
+const { variant, title } = Astro.props;
+const labels = {
+	tip: title || 'Tip',
+	note: title || 'Note',
+	important: title || 'Important',
+};
+---
+
+<aside class={`seed-callout seed-callout--${variant} not-content`} data-visible="false" role="note">
+	<div class="seed-callout__head">
+		{variant === 'tip' && (
+			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M12 2v4" /><path d="M12 18v4" /><path d="m4.93 4.93 2.83 2.83" /><path d="m16.24 16.24 2.83 2.83" /><circle cx="12" cy="12" r="4" />
+			</svg>
+		)}
+		{variant === 'note' && (
+			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" />
+			</svg>
+		)}
+		{variant === 'important' && (
+			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
+			</svg>
+		)}
+		<span class="seed-callout__label">{labels[variant]}</span>
+	</div>
+	<div class="seed-callout__body">
+		<slot />
+	</div>
+</aside>
+
+<style>
+	.seed-callout {
+		margin-block: var(--space-6);
+		padding-block: var(--space-4);
+		padding-inline: var(--space-5);
+		border-radius: var(--radius-md);
+		border: 1px solid var(--callout-border);
+		background-color: var(--callout-bg);
+		opacity: 0.92;
+		transform: translateY(8px);
+		transition:
+			opacity var(--dur-slow) var(--ease-out),
+			transform var(--dur-slow) var(--ease-out);
+	}
+
+	.seed-callout[data-visible='true'] {
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	.seed-callout--tip {
+		--callout-accent: var(--sem-success);
+		--callout-border: rgba(126, 224, 129, 0.34);
+		--callout-bg: rgba(20, 40, 30, 0.85);
+	}
+
+	.seed-callout--note {
+		--callout-accent: var(--sem-info);
+		--callout-border: rgba(139, 198, 184, 0.34);
+		--callout-bg: rgba(20, 40, 30, 0.85);
+	}
+
+	.seed-callout--important {
+		--callout-accent: var(--sem-warning);
+		--callout-border: rgba(232, 197, 104, 0.38);
+		--callout-bg: rgba(30, 42, 26, 0.85);
+	}
+
+	.seed-callout__head {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		color: var(--callout-accent);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		margin-block-end: var(--space-2);
+	}
+
+	.seed-callout__body {
+		color: var(--parchment-200);
+		font-size: var(--text-sm);
+		line-height: 1.65;
+	}
+
+	.seed-callout__body :global(p:last-child) {
+		margin-block-end: 0;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.seed-callout {
+			opacity: 1;
+			transform: none;
+			transition: none;
+		}
+	}
+</style>

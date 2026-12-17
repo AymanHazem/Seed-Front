@@ -1,0 +1,248 @@
+---
+interface Props {
+	label?: string;
+	variant?: 'seed-node' | 'chapter-rule' | 'branch-join';
+	fromSurface?: 'base' | 'moss' | 'recessed';
+	toSurface?: 'base' | 'moss' | 'recessed';
+}
+
+const { label, variant = 'chapter-rule', fromSurface = 'base', toSurface = 'base' } = Astro.props;
+---
+
+<div
+	class={`section-divider section-divider--${variant}`}
+	data-from={fromSurface}
+	data-to={toSurface}
+	aria-hidden="true"
+	data-section-divider
+>
+	<div class="divider-band divider-band--top"></div>
+	<div class="divider-band divider-band--bottom"></div>
+
+	<div class="seed-container divider-inner">
+		{variant === 'seed-node' && (
+			<div class="divider-seed-row">
+				<span class="divider-tick"></span>
+				<span class="divider-rule divider-rule--left" data-divider-line></span>
+				<span class="divider-emblem" data-divider-mark>
+					<svg width="30" height="20" viewBox="0 0 30 20" fill="none">
+						<path d="M1 10H9.5M20.5 10H29" stroke="#3E5A3F" stroke-width="1" />
+						<path d="M15 2.5L20 10L15 17.5L10 10L15 2.5Z" stroke="#6B7F67" stroke-width="1.1" fill="#0F1F17" />
+						<circle cx="15" cy="10" r="2.4" fill="#D4E157" />
+					</svg>
+				</span>
+				<span class="divider-rule divider-rule--right" data-divider-line></span>
+				<span class="divider-tick"></span>
+			</div>
+		)}
+
+		{variant === 'chapter-rule' && (
+			<div class="divider-chapter-row">
+				<span class="divider-corner divider-corner--start"></span>
+				{label && (
+					<span class="divider-label" data-divider-mark>
+						<span class="divider-tree-glyph">├──</span>
+						<span>{label}</span>
+					</span>
+				)}
+				<span class="divider-rule divider-rule--grow" data-divider-line></span>
+				<span class="divider-node-mark"></span>
+				<span class="divider-corner divider-corner--end"></span>
+			</div>
+		)}
+
+		{variant === 'branch-join' && (
+			<div class="divider-branch-row">
+				<span class="divider-tick"></span>
+				<span class="divider-rule divider-rule--left" data-divider-line></span>
+				<span class="divider-branch-center" data-divider-mark>
+					<svg width="96" height="18" viewBox="0 0 96 18" fill="none">
+						<path d="M0 9H30L37 2.5H59L66 9H96" stroke="#3E5A3F" stroke-width="1.1" />
+						<path d="M39 9H57" stroke="#6B7F67" stroke-width="1" />
+						<circle cx="48" cy="9" r="2" fill="#9EB09A" />
+					</svg>
+				</span>
+				<span class="divider-rule divider-rule--right" data-divider-line></span>
+				<span class="divider-tick"></span>
+			</div>
+		)}
+	</div>
+</div>
+
+<style>
+	.section-divider {
+		position: relative;
+		z-index: 3;
+		inline-size: 100%;
+		block-size: 2.75rem;
+		display: flex;
+		align-items: center;
+		--surf-base: transparent;
+		--surf-moss: rgba(16, 36, 27, 0.34);
+		--surf-recessed: rgba(7, 15, 11, 0.52);
+	}
+
+	.divider-band {
+		position: absolute;
+		inset-inline: 0;
+		block-size: 50%;
+		pointer-events: none;
+	}
+
+	.divider-band--top {
+		inset-block-start: 0;
+	}
+
+	.divider-band--bottom {
+		inset-block-end: 0;
+	}
+
+	[data-from='base'] .divider-band--top { background-color: var(--surf-base); }
+	[data-from='moss'] .divider-band--top { background-color: var(--surf-moss); }
+	[data-from='recessed'] .divider-band--top { background-color: var(--surf-recessed); }
+
+	[data-to='base'] .divider-band--bottom { background-color: var(--surf-base); }
+	[data-to='moss'] .divider-band--bottom { background-color: var(--surf-moss); }
+	[data-to='recessed'] .divider-band--bottom { background-color: var(--surf-recessed); }
+
+	/* Full-bleed subtle hairline across viewport edges */
+	.section-divider::before {
+		content: '';
+		position: absolute;
+		inset-inline: 0;
+		inset-block-start: 50%;
+		block-size: 1px;
+		background-color: rgba(62, 90, 63, 0.24);
+		pointer-events: none;
+	}
+
+	.divider-emblem svg,
+	.divider-branch-center svg {
+		display: block;
+	}
+
+	.divider-inner {
+		position: relative;
+		z-index: 2;
+	}
+
+	/* === Variant 1: Seed Node === */
+	.divider-seed-row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+	}
+
+	.divider-tick {
+		inline-size: 1px;
+		block-size: 12px;
+		background-color: var(--moss-700);
+		flex-shrink: 0;
+	}
+
+	.divider-rule {
+		flex: 1;
+		block-size: 1px;
+		background: linear-gradient(
+			to right,
+			rgba(62, 90, 63, 0.45),
+			rgba(107, 127, 103, 0.72),
+			rgba(62, 90, 63, 0.45)
+		);
+		transform-origin: center;
+	}
+
+	.divider-rule--left {
+		transform-origin: right center;
+	}
+
+	.divider-rule--right {
+		transform-origin: left center;
+	}
+
+	.divider-rule--grow {
+		transform-origin: left center;
+		background: linear-gradient(
+			to right,
+			rgba(107, 127, 103, 0.65),
+			rgba(62, 90, 63, 0.3) 82%,
+			rgba(107, 127, 103, 0.55)
+		);
+	}
+
+	.divider-emblem {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+	}
+
+	/* === Variant 2: Chapter Rule (CLI tree hairline seam) === */
+	.divider-chapter-row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+	}
+
+	.divider-corner {
+		inline-size: 8px;
+		block-size: 8px;
+		border-block-start: 1px solid var(--sage-500);
+		flex-shrink: 0;
+		transform: translateY(3.5px);
+	}
+
+	.divider-corner--start {
+		border-inline-start: 1px solid var(--sage-500);
+	}
+
+	.divider-corner--end {
+		border-inline-end: 1px solid var(--sage-500);
+	}
+
+	.divider-label {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding-inline: var(--space-3);
+		padding-block: 0.2rem;
+		background-color: var(--ink-950);
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--parchment-200);
+		letter-spacing: 0.02em;
+		white-space: nowrap;
+		flex-shrink: 0;
+	}
+
+	.divider-tree-glyph {
+		color: var(--sprout-400);
+		font-weight: 600;
+	}
+
+	.divider-node-mark {
+		inline-size: 6px;
+		block-size: 6px;
+		border-radius: 1px;
+		transform: rotate(45deg);
+		border: 1px solid var(--sage-500);
+		background-color: var(--ink-950);
+		flex-shrink: 0;
+	}
+
+	/* === Variant 3: Branch Join === */
+	.divider-branch-row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.divider-branch-center {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+	}
+</style>
