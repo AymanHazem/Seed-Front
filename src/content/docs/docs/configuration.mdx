@@ -1,47 +1,90 @@
 ---
-title: YAML & .env Support
-description: Configure application.yml migration, .env and .env.example templates, .gitignore rules, and Spring config imports.
+title: Configuration, .env & Git
+description: YAML migration from application.properties, .env and .env.example bootstrapping, idempotent spring.config.import injection, and Git initialization.
 ---
 
 import Callout from '../../../components/docs/Callout.astro';
 
-## YAML Configuration
+After extracting the project archive from `start.spring.io`, Spring Seed runs post-processing steps for configuration format normalization (`EnvFileWriter`), `.env` bootstrapping, and Git repository initialization (`GitInitializer`).
 
-Choosing YAML converts generated property entries into `src/main/resources/application.yml` and removes `application.properties`. This format choice is applied whether or not you enable `.env` generation.
+## YAML vs. Properties Normalization
 
-In non-interactive mode, YAML is enabled by default (`--yaml`). Pass `--properties` or `--no-yaml` to keep `application.properties`.
+Spring Initializr generates `src/main/resources/application.properties` by default.
+
+- **When YAML is enabled** (default in both wizard and non-interactive modes):
+  1. Reads `src/main/resources/application.properties` if present.
+  2. Filters out blank lines and comments (`#` and `!`).
+  3. Converts each meaningful property line (supporting `=`, `:`, or whitespace key-value separators) into valid YAML with double-quoted, escaped values (`key: "escapedValue"`) so special characters such as colons in JDBC URLs remain valid under Spring's relaxed binding.
+  4. Writes the converted entries into `src/main/resources/application.yml` and **deletes `application.properties`**, leaving a single configuration file with no `.bak` clutter.
+  5. If `application.properties` was empty, comment-only, or absent, ensures an empty `src/main/resources/application.yml` exists.
+- **When Properties is selected** (`--properties` / `--no-yaml` in flags mode, or answering `n` in the wizard):
+  - Leaves `src/main/resources/application.properties` untouched.
 
 ## `.env` Bootstrapping
 
-When `.env` generation is enabled (default in the wizard, or via `--env` in non-interactive mode), Seed prepares three files:
+When `.env` generation is enabled (`--env` in flags mode, or answering `y` in the wizard), `EnvFileWriter.writeEnvFiles()` performs four steps:
 
-| File | Purpose |
-|---|---|
-| `.env` | Local configuration with commented example values. |
-| `.env.example` | A template to share with teammates. |
-| `.gitignore` | Adds `/.env` so the local file is excluded from Git. |
-
-It also adds an optional Spring configuration import in your chosen format:
-
-```yaml
-# src/main/resources/application.yml
-spring:
-  config:
-    import: 'optional:file:.env[.properties]'
-```
+1. **Updates `.gitignore`:** ensures `/.env` is listed on its own line (creates `.gitignore` if missing; idempotent if already present).
+2. **Creates `.env`** only if `.env` does **not** already exist, protecting any pre-existing secrets:
 
 ```properties
-# src/main/resources/application.properties
+# Environment variables for local development
+# This file is excluded from version control. Never commit secrets.
+
+# Example:
+# DATABASE_URL=jdbc:postgresql://localhost:5432/mydb
+# DATABASE_USERNAME=myuser
+# DATABASE_PASSWORD=secret
+```
+
+3. **Creates `.env.example`** (safe template to commit and share with teammates):
+
+```properties
+# Copy this file to .env and fill in the values
+
+# DATABASE_URL=jdbc:postgresql://localhost:5432/mydb
+# DATABASE_USERNAME=myuser
+# DATABASE_PASSWORD=secret
+```
+
+4. **Patches Spring configuration** to import `.env` automatically:
+   - Prefers whichever config file already exists (`application.yml` first, then `application.properties`) to prevent creating duplicate config files.
+   - **YAML injection** (`src/main/resources/application.yml`):
+
+```yaml
+# Load .env file as optional external configuration
+spring.config.import: "optional:file:.env[.properties]"
+```
+
+   *(Using the flat dotted key guarantees compatibility with any existing `spring:` top-level block without triggering SnakeYAML duplicate-key errors.)*
+
+   - **Properties injection** (`src/main/resources/application.properties`):
+
+```properties
+# Load .env file as optional external configuration
 spring.config.import=optional:file:.env[.properties]
 ```
 
-<Callout variant="note" title="Java properties syntax">
-Spring reads this <code>.env</code> file as a <strong>Java properties file</strong>, not as a shell script. Use <code>KEY=value</code> entries without <code>export</code>. The import is relative to the application's working directory, so run the generated application from its project root. A missing <code>.env</code> is allowed because the import is optional.
+### Smart & Idempotent Config Detection
+
+Seed avoids duplicating `spring.config.import` even across complex existing configs:
+
+- **YAML scanner (`yamlDefinesImport`):** tracks indentation stacks to recognize flat (`spring.config.import:`), nested (`spring:\n  config:\n    import:`), mixed (`spring:\n  config.import:`), and indexed (`spring.config.import[0]:`) definitions, while ignoring `#` comments and YAML block scalars (`|` and `>`).
+- **Multi-document YAML support:** if `application.yml` contains document separators (`---`), Seed prepends the import block into **document 1** (before profile-specific documents) so `.env` loads globally.
+- **Properties scanner (`propertiesDefinesImport`):** recognizes `=`, `:`, whitespace separators, and indexed keys (`spring.config.import[0]`) while ignoring `#` and `!` comment lines.
+
+### Using `.env` in Your Generated Spring Boot App
+
+<Callout variant="important" title="Java properties syntax, not shell syntax">
+Spring Boot reads <code>.env</code> as a <strong>Java <code>.properties</code> file</strong>, not as a shell script:
+<ul>
+  <li>Use <code>KEY=value</code> syntax without <code>export</code>.</li>
+  <li>The path <code>optional:file:.env[.properties]</code> is relative to the working directory, so run your Spring Boot app from the <strong>project root</strong>.</li>
+  <li>Because of <code>optional:</code>, the application still boots normally in production or containers when <code>.env</code> is absent and real environment variables are injected.</li>
+</ul>
 </Callout>
 
-## Referencing Datasource Values
-
-The supplied database variables are examples, not automatic datasource configuration. Reference your own values in Spring configuration:
+The commented database variables in `.env` are examples, not auto-wired properties. Reference them explicitly in your Spring configuration:
 
 ```properties
 # .env
@@ -51,7 +94,7 @@ DATABASE_PASSWORD=replace-me
 ```
 
 ```yaml
-# Add to the existing spring mapping in application.yml.
+# src/main/resources/application.yml
 spring:
   datasource:
     url: ${DATABASE_URL}
@@ -60,3 +103,16 @@ spring:
 ```
 
 Keep real credentials in `.env`, and share only placeholder values in `.env.example`.
+
+## Git Initialization
+
+When enabled (`--git` in flags mode, or answering `y` in the wizard), `GitInitializer` executes three commands inside the generated project directory (discarding command stdout/stderr):
+
+```bash
+git init
+git add .
+git commit -m "Initial commit"
+```
+
+- **Secret-safe ordering:** because `.env` setup runs **before** Git initialization, `/.env` is already listed in `.gitignore` and will **not** be included in the initial commit (`.env.example` is committed).
+- **Non-fatal failure handling:** if `git` is not installed or fails (for example, `user.name` or `user.email` is not configured in Git), Seed prints a yellow warning (`⚠ Git initialization failed (...), continuing without Git.`), leaves the generated project intact, and still exits with code `0`.

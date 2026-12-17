@@ -1,0 +1,51 @@
+---
+title: Environment, UI & Fuzzy Match
+description: Complete environment variables and system properties reference, Jansi terminal color behavior, and the 7-tier FuzzyMatcher scoring algorithm.
+---
+
+import Callout from '../../../components/docs/Callout.astro';
+
+## Terminal UI & ANSI Color Handling (`TerminalUi`)
+
+Spring Seed renders terminal colors and cursor control via **Jansi** (`AnsiConsole.systemInstall()` / `systemUninstall()`), following terminal accessibility standards and GraalVM native-image constraints:
+
+- **`NO_COLOR`** (per [no-color.org](https://no-color.org/)): any non-empty value disables ANSI output (`Ansi.setEnabled(false)`, `jansi.noreset=true`, `jansi.mode=strip`).
+- **`TERM=dumb`**: disables ANSI output identically to `NO_COLOR`.
+- **`CLICOLOR_FORCE`**: any non-empty value other than `0` forces ANSI colors on even when `stdout` is redirected.
+- **Native-image TTY fallback:** because Jansi's native JNI library may not load in every GraalVM native-image environment, `TerminalUi` checks JDK's pure-Java `System.console().isTerminal()` and sets `jansi.mode=force` on real terminals when neither `jansi.mode` nor `jansi.out.mode` is explicitly set.
+
+## Environment Variables & System Properties
+
+| Variable / Property | Scope | Values / Default | Purpose |
+|---|---|---|---|
+| `SEED_VERSION` | Installer (`install.sh`) | Tag e.g. `v1.1.2` (default: `latest`) | Pin a specific release tag during installation. |
+| `SEED_INSTALL_DIR` | Installer (`install.sh`) | Directory path (default: `$HOME/.local/bin`) | Target directory where the `seed` binary is installed. |
+| `SEED_NO_MODIFY_PATH` | Installer (`install.sh`) | `1` to skip (default: `0`) | Prevent installer from appending `PATH` exports to shell rc files. |
+| `SEED_DOWNLOAD_BASE_URL` | Installer (`install.sh`) | Base URL (default: GitHub Releases) | Override download host for private mirrors or local testing. |
+| `SEED_NO_UPDATE_CHECK` | CLI Runtime | Any non-blank except `0` / `false` | Disable background GitHub Releases update checks. |
+| `CI` | CLI Runtime | `true` or `1` | Automatically disables background update checks in CI pipelines. |
+| `NO_COLOR` | Installer & CLI Runtime | Any non-empty value | Disables ANSI colors and styles. |
+| `TERM` | CLI Runtime | `dumb` | Disables ANSI colors on dumb terminals. |
+| `CLICOLOR_FORCE` | CLI Runtime | Any non-empty except `0` | Forces ANSI color output even when piped or redirected. |
+| `ZDOTDIR` | Installer (`install.sh`) | Path (default: `$HOME`) | Locates `.zshrc` when installing under `zsh`. |
+| `-Dseed.debug` | JVM System Property | Any non-null value | Prints full Java exception stack traces on CLI errors. |
+| `-Djansi.mode` / `-Djansi.out.mode` | JVM System Property | `strip`, `force`, `default` | Overrides Seed's automatic Jansi terminal mode detection. |
+
+## Fuzzy Matching Algorithm (`FuzzyMatcher`)
+
+`FuzzyMatcher.search(dependencies, query)` trims and lowercases the query, scores every Initializr dependency against a 7-tier precedence ladder, filters out `score == 0`, and sorts descending by score:
+
+| Score | Match Condition | Example (`query`) |
+|---:|---|---|
+| **100** | Exact dependency ID match (`id.equals(q)`) | `web` -> `Spring Web [web]` |
+| **80** | Dependency name starts with query | `spring data` -> `Spring Data JPA` |
+| **60** | Dependency name contains query | `reactive` -> `Spring Reactive Web` |
+| **50** | Dependency ID contains query | `jpa` -> `data-jpa` |
+| **40** | Any name token (split on whitespace, `-`, `_`) starts with query | `post` -> `PostgreSQL Driver` |
+| **20** | Dependency description contains query | `jdbc` -> matches description text |
+| **10** | **Typo tolerance:** any name token of length `>= 3` has Levenshtein edit distance `<= 2` from query | `postgrs` -> `PostgreSQL Driver` |
+| **0** | No match (excluded) | — |
+
+<Callout variant="tip" title="Shared across both modes">
+The exact same <code>FuzzyMatcher</code> engine powers live search in the interactive wizard (<code>DependencySelector</code>) and typo suggestions during non-interactive flag validation (<code>NonInteractiveRunner</code>).
+</Callout>

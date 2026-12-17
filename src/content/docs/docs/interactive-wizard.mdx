@@ -1,49 +1,98 @@
 ---
 title: Interactive Wizard
-description: Walk through the 7-step interactive wizard, fuzzy dependency search controls, and safe output directory rules.
+description: Complete walkthrough of Spring Seed's 8-step interactive wizard, Gradle stability safeguards, fuzzy dependency search controls, and clean cancellation.
 ---
 
 import Callout from '../../../components/docs/Callout.astro';
 
-Run `seed` with no subcommand to step through numbered prompts backed by live Spring Initializr metadata.
+Run `seed` with no generation flags to launch the guided terminal wizard backed by live Spring Initializr metadata.
 
-## 7-Step Wizard Flow
+## Starting the Wizard
 
-1. Select a project type offered by Initializr, such as Maven or Gradle.
-2. Choose the language and Spring Boot version.
-3. Search for and select dependencies.
-4. Enter the group, artifact, application name, description, project version, and package name.
-5. Choose packaging and the generated project's Java version.
-6. Review the resolved output directory.
-7. Choose whether to use YAML, create `.env` files, and initialize Git.
+```bash
+seed                       # Standard interactive flow; generates into ./<artifact>
+seed -p ./projects         # Generates into ./projects/<artifact>
+seed --refresh             # Forces a fresh metadata fetch before starting
+seed -p ./workspace -r     # Combine custom parent directory and metadata refresh
+```
 
-Press **Enter** to accept defaults in single-choice and metadata prompts. The YAML, `.env`, and Git questions default to **Yes**; enter `n` or `no` to skip them.
+<Callout variant="note" title="Wizard vs. non-interactive dispatch">
+Running <code>seed -p ./projects</code> or <code>seed --refresh</code> starts the <strong>interactive wizard</strong>. Running <code>seed init</code> with no flags runs <strong>non-interactive mode</strong> with all Spring Initializr defaults.
+</Callout>
 
-The Java version selected in the wizard applies to the **generated application**. Seed itself requires JDK 25 when built or run as a JAR.
+## Step-by-Step Walkthrough
 
-## Dependency Search Controls
+### Startup & Metadata Load
+- Launches a non-blocking background update check (skipped when disabled via `SEED_NO_UPDATE_CHECK=1` or `CI=true`).
+- Displays the ASCII `SEED` banner and loads validated metadata from `~/.cache/seed/metadata.json` (or fetches fresh metadata from `https://start.spring.io/metadata/client`).
 
-The initial list features **Web**, **Lombok**, and **DevTools** when those IDs are available. Up to **12 results** are displayed per search; refine your query to find more specific matches. After toggling a dependency, the search resets to the featured list while retaining your selections.
+### Step 1: Project Type
+- Displays every Initializr project type whose `tags.format` equals `"project"` (such as Maven, Gradle - Groovy, and Gradle - Kotlin).
+- Marks the Initializr default with a green arrow `►` and `(default)`. Descriptions longer than 70 characters are truncated with `…`.
+- Enter a number `[1-N]` or press `Enter` to accept the default.
 
-| Control | Action |
+### Step 2: Language
+- Single-choice prompt for `Java`, `Kotlin`, or `Groovy`. Press `Enter` to accept the default.
+
+### Step 3: Spring Boot Version
+- Single-choice prompt for available Spring Boot versions.
+- **Unstable version highlighting:** `SNAPSHOT` and milestone (`.M*`) versions are highlighted in yellow.
+- **Gradle compatibility protection:** when a Gradle project type (`gradle*`) is selected, Seed automatically hides `SNAPSHOT` and milestone versions (provided at least one stable version exists) and displays:
+  `(SNAPSHOT/milestone versions hidden: they currently fail to generate Gradle projects on start.spring.io)`
+- If an unstable version is still selected with Gradle (for example, if only unstable versions exist), Seed prints a yellow warning describing the upstream `start.spring.io` Gradle BOM resolution issue.
+
+### Step 4: Dependencies (Interactive Fuzzy Search)
+- Opens the interactive `Dependency Search & Selection` loop (see [Interactive Dependency Search Controls](#interactive-dependency-search-controls) below).
+
+### Step 5: Project Metadata
+Prompts sequentially for 6 fields, displaying each default in `[brackets]`. Press `Enter` on any prompt to accept its default:
+
+1. **Group** (default from metadata, e.g. `com.example`)
+2. **Artifact** (default from metadata, e.g. `demo`)
+3. **App Name** (defaults to whatever **Artifact** you just entered)
+4. **Description** (default from metadata, or empty if absent)
+5. **Version** (default from metadata, e.g. `0.0.1-SNAPSHOT`)
+6. **Package** (defaults to `<group>.<sanitizedArtifact>`, e.g. `com.example.orderservice`)
+
+### Step 6: Packaging
+- Single-choice prompt for `Jar` or `War`.
+
+### Step 7: Java Version
+- Single-choice prompt for the **generated application's** Java version (e.g. `17`, `21`, `25`).
+- This configures the generated Spring Boot project, not Seed's own runtime. Seed itself ships as a native binary with zero JVM required.
+
+### Step 8: Output Directory
+- Resolves and displays the absolute target path (`<parent>/<artifact>`) for confirmation. See [Output Directories & Safety](/docs/output-safety/) for path validation and overwrite refusal rules.
+
+### Post-Generation Prompts (`[Y/n]`)
+All three confirmations default to **Yes** on empty `Enter`. Valid inputs are `y`/`yes` and `n`/`no` (case-insensitive):
+
+1. `Use YAML (application.yml) instead of .properties? [Y/n]`
+2. `Create .env and .env.example files? [Y/n]`
+3. `Initialize a git repository? [Y/n]`
+
+### Generation & Summary
+- Downloads and extracts the ZIP archive from `start.spring.io`.
+- Applies YAML migration, `.env` bootstrapping, and Git initialization according to your selections.
+- Prints a formatted **Project Created** summary box (Location, Type, Language, Spring Boot, Group, Artifact, Java, Dependencies), followed by an upgrade notice if a newer Spring Seed release was detected.
+
+## Interactive Dependency Search Controls
+
+When Step 4 opens:
+
+- **Initial featured list:** shows `web`, `lombok`, and `devtools` when present in metadata (otherwise the first 12 dependencies).
+- **Page size:** displays up to **12 matching results** at a time. When more dependencies match, Seed prints `… N more (refine search to narrow down)`.
+- **Item display:** shows index number, status icon (`✔` green if selected, `○` otherwise), dependency name, `[id]`, `· Category`, and description (truncated to 80 characters).
+- **Selected chips:** displays all currently selected dependencies as green chips (`Selected:  web  data-jpa  postgresql `) above the search prompt.
+
+| Input | Action |
 |---|---|
-| Type a search query + `Enter` | Filter dependencies by name, ID, and description with typo tolerance |
-| Enter a displayed number | Toggle that dependency on or off |
-| `Enter` (empty) or `:done` | Confirm selected dependencies and advance |
-| `:clear` | Reset all selected dependencies |
+| `<text>` + `Enter` | Runs `FuzzyMatcher` across all Initializr dependencies and refreshes the top 12 results. |
+| `<number>` + `Enter` | Toggles the displayed dependency on or off, then resets the query back to the featured list while keeping all selections intact. |
+| `:clear` + `Enter` | Removes all selected dependencies and resets the view to the featured list. |
+| `:done` + `Enter` *(or empty `Enter`)* | Confirms the current selection (including zero dependencies) and advances to Step 5. |
+| `Ctrl+D` (EOF) | Cancels the wizard cleanly with exit code `130`. |
 
-## Output Directory Behavior
-
-`--path` specifies the **parent directory**, not the final project directory. For an artifact named `my-app`:
-
-| Command | Project location |
-|---|---|
-| `seed` | `./my-app` |
-| `seed -p ./projects` | `./projects/my-app` |
-| `seed --path /workspace` | `/workspace/my-app` |
-
-Relative paths are resolved from your current working directory. Missing parent directories are created during extraction. The parent may already contain other files; Seed writes into the artifact-named subdirectory.
-
-<Callout variant="important" title="Overwrite protection">
-The final project directory must be new or empty. If it already contains files, Seed refuses to extract the project rather than overwriting them. Choose another artifact name or parent directory. Artifact names must be a single directory name: <code>/</code>, <code>{'\\'}</code>, <code>.</code> and <code>..</code> are not allowed as paths.
+<Callout variant="tip" title="How fuzzy ranking works">
+Dependency search scores matches across a 7-tier ladder (exact ID, name prefix, name substring, ID substring, token prefix, description substring, and Levenshtein edit distance <code>&lt;= 2</code>). See <a href="/docs/environment-and-ui/#fuzzy-matching-algorithm">Fuzzy Matching Algorithm</a> for exact weights.
 </Callout>

@@ -28,19 +28,33 @@ export default defineConfig({
 			],
 			sidebar: [
 				{
-					label: 'Start Here',
+					label: 'Getting Started',
 					items: [
-						{ label: 'Getting Started', slug: 'docs/getting-started' },
-						{ label: 'CLI Options & Flags', slug: 'docs/cli-reference' },
-						{ label: 'Interactive Wizard', slug: 'docs/interactive-wizard' },
+						{ label: 'Overview & Installation', slug: 'docs/getting-started' },
 					],
 				},
 				{
-					label: 'Configuration & Runtime',
+					label: 'User Guide',
 					items: [
-						{ label: 'YAML & .env Support', slug: 'docs/configuration' },
-						{ label: 'Metadata Cache & Updates', slug: 'docs/caching-and-updates' },
-						{ label: 'Project Architecture', slug: 'docs/architecture' },
+						{ label: 'Interactive Wizard', slug: 'docs/interactive-wizard' },
+						{ label: 'Non-Interactive Mode', slug: 'docs/non-interactive' },
+						{ label: 'Configuration, .env & Git', slug: 'docs/configuration' },
+						{ label: 'Output Directories & Safety', slug: 'docs/output-safety' },
+						{ label: 'Caching & Updates', slug: 'docs/caching-and-updates' },
+					],
+				},
+				{
+					label: 'Reference',
+					items: [
+						{ label: 'CLI Commands & Flags', slug: 'docs/cli-reference' },
+						{ label: 'Environment, UI & Fuzzy Match', slug: 'docs/environment-and-ui' },
+					],
+				},
+				{
+					label: 'Architecture & Support',
+					items: [
+						{ label: 'Architecture, Testing & Releases', slug: 'docs/architecture' },
+						{ label: 'Troubleshooting & FAQ', slug: 'docs/troubleshooting' },
 					],
 				},
 			],

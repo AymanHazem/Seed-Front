@@ -1,70 +1,95 @@
 ---
-title: CLI Options & Flags
-description: Complete command line reference for Spring Seed, including non-interactive one-shot scaffolding and searchable flags.
+title: CLI Commands & Flags
+description: Complete command hierarchy, mode dispatch rules, root options, searchable project flags, defaults comparison, exit codes, and debug stack traces.
 ---
 
 import Callout from '../../../components/docs/Callout.astro';
 import FlagsTable from '../../../components/docs/FlagsTable.astro';
+import { CLI_FLAGS } from '../../../data/seed';
 
-## Root Commands
+## Command Hierarchy
 
-```bash
-seed                                       # Start the interactive wizard
-seed init my-app -d web,data-jpa --java 21 # One-shot generation (non-interactive)
-seed update                                # Check for updates from GitHub Releases
-seed -p ./projects                         # Create ./projects/<artifact>
-seed --path /path/to/parent                # Choose a parent directory for the project
-seed --refresh                             # Force re-fetch metadata (bypass the fresh cache)
-seed --version                             # Print version
-seed --help                                # Show help
+```text
+seed [ROOT_OPTIONS] [<artifact>] [PROJECT_OPTIONS]
+├── init (aliases: new, create) [<artifact>] [PROJECT_OPTIONS] [-r|--refresh]
+├── update (alias: check-update) [-f|--force | -r|--refresh]
+└── help [COMMAND]
 ```
 
-## Non-Interactive Mode (One-Shot Generation)
+## How `seed` Dispatches Modes
 
-Scaffold a project without prompts using `seed init` (or aliases `new`, `create`, or root options):
+When invoking the root `seed` command without a subcommand, `SeedCli.call()` evaluates arguments in this exact priority order:
 
-```bash
-# Quick start: artifact name + dependencies
-seed init order-service -d web,data-jpa,postgresql,lombok
+1. **Update check flag (`--check-update`):** immediately executes `UpdateCommand` and exits.
+2. **Non-interactive detection:** checks `ProjectOptions.hasExplicitGenerationOptions()`. If **any** of the following options or parameters is present, Seed skips the wizard and runs `NonInteractiveRunner` directly:
+   - Positional `<artifact>`
+   - `-n` / `--name`
+   - `-d` / `--deps` / `--dependencies`
+   - `-j` / `--java` / `--java-version`
+   - `-b` / `--boot` / `--boot-version`
+   - `-t` / `--type` / `--build`
+   - `-l` / `--lang` / `--language`
+   - `-g` / `--group` / `--group-id`
+   - `--package-name`
+   - `--description`
+   - `--packaging`
+   - `-v` / `--project-version`
+3. **Interactive wizard fallback:** if none of the generation options above were provided, Seed launches `WizardRunner`, forwarding `-r`/`--refresh` and `-p`/`--path`.
 
-# Full options example
-seed init ecommerce-api \
-  --dependencies web,data-jpa,postgresql,security,lombok \
-  --type maven \
-  --java 21 \
-  --language java \
-  --group-id com.mycompany \
-  --name "E-Commerce Microservice" \
-  --project-version 1.0.0-SNAPSHOT \
-  --path ./test-projects \
-  --git \
-  --env
-
-# Specify Java version, build tool, and metadata
-seed init auth-service -d web,security -t maven-project -j 21 -g com.mycompany
-
-# Use build tool shortcuts ('maven' or 'gradle')
-seed init payments-api -d web -t maven -j 21
-
-# Use standard aliases or direct command
-seed new inventory-service -d web,mysql
-seed my-quick-app -d web,devtools --java 21
-
-# Enable Git & .env file generation
-seed init notification-service -d web,mail --git --env
-
-# Use properties instead of YAML (YAML is default)
-seed init legacy-service -d web --properties
-```
-
-<Callout variant="tip" title="Typo tolerance">
-If you misspell a dependency (e.g. <code>-d postgres</code>), Seed automatically detects it and suggests the correct ID:
-<br />
-<code>✗ Error: Unknown dependency: 'postgres'. Did you mean 'postgresql'?</code>
+<Callout variant="important" title="Dispatch nuance">
+Running <code>seed -p ./projects</code> or <code>seed --refresh</code> starts the <strong>interactive wizard</strong> (with a custom parent path or forced metadata refresh). Running <code>seed init</code> with no flags runs <strong>non-interactive mode</strong> using all Spring Initializr defaults.
 </Callout>
 
-## Flags Reference
+## Root-Only Options
 
-Search or filter all 17 non-interactive options below:
+| Option | Short | Description |
+|---|---|---|
+| `--refresh` | `-r` | Force refresh cached Initializr metadata from `start.spring.io`, bypassing the 1-hour cache. (Also available on `seed init`.) |
+| `--check-update` | — | Check GitHub Releases for a newer Spring Seed release and exit (equivalent to `seed update`). |
+| `--help` | `-h` | Display usage help and exit. (Available on root and all subcommands.) |
+| `--version` | `-V` | Print `seed 1.1.2` and exit. Note uppercase `-V` (lowercase `-v` is `--project-version`). |
+
+## Project Generation Options (`seed` & `seed init` / `new` / `create`)
+
+All project options are defined in `ProjectOptions` (shared via Picocli `@Mixin` between root `seed` and `seed init`). Search or filter all {CLI_FLAGS.length} options below:
 
 <FlagsTable />
+
+## Interactive vs. Non-Interactive Defaults
+
+Post-processing defaults differ intentionally between interactive wizard runs and scriptable one-shot runs:
+
+| Feature | Interactive Wizard (`seed`) | Non-Interactive Mode (`seed init` / flags) |
+|---|---|---|
+| **YAML (`application.yml`)** | Default **Yes** (`[Y/n]`) | Default **Enabled** (disable with `--properties` / `--no-yaml`) |
+| **`.env` + `.env.example`** | Default **Yes** (`[Y/n]`) | Default **Disabled** (enable with `--env`) |
+| **Git Repository Init** | Default **Yes** (`[Y/n]`) | Default **Disabled** (enable with `--git`) |
+
+## Update Subcommand (`seed update` / `seed check-update`)
+
+```bash
+seed update             # Checks using 24-hour local cache if fresh
+seed update --force     # Bypasses cache and queries GitHub Releases API
+seed update -f          # Short form of --force
+seed update --refresh   # Alias for --force
+seed update -r          # Short form of --refresh
+seed check-update       # Subcommand alias
+seed --check-update     # Root flag alias
+```
+
+## Exit Codes
+
+| Exit Code | Meaning |
+|---|---|
+| `0` | Command succeeded (project generated, help/version printed, or update check succeeded whether up-to-date or update-available). |
+| `1` | Runtime error: invalid option value (unknown dependency, type, language, Boot, or Java version), invalid artifact name, non-empty target directory, network/HTTP error, or update check failure. |
+| `2` | CLI argument syntax error reported by Picocli (such as an unrecognized flag). |
+| `130` | Interactive wizard cancelled by user via EOF (`Ctrl+D` or closed `stdin`). |
+
+## Debug Stack Traces
+
+When running via the shaded JAR or passing JVM system properties, set `-Dseed.debug=true` (any non-null value) to print full Java exception stack traces on errors:
+
+```bash
+java -Dseed.debug=true -jar target/seed-1.1.2.jar init my-app -d invalid
+```

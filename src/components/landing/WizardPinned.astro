@@ -5,9 +5,9 @@ import { WIZARD_STEPS } from '../../data/seed';
 <section class="seed-section wizard-section" id="wizard" aria-labelledby="wizard-heading" data-wizard-section>
 	<div class="seed-container">
 		<div class="wizard-header" data-section-head>
-			<h2 id="wizard-heading" class="section-title" data-section-title>Seven prompts from empty folder to running project.</h2>
+			<h2 id="wizard-heading" class="section-title" data-section-title>Eight steps from empty folder to running project.</h2>
 			<p class="wizard-intro" data-section-lead>
-				Run <code>seed</code> with no arguments. Press <code>Enter</code> to accept defaults in single-choice and metadata prompts. YAML, <code>.env</code>, and Git default to Yes; enter <code>n</code> or <code>no</code> to skip.
+				Run <code>seed</code> with no generation flags (optionally with <code>-p</code> or <code>--refresh</code>). Press <code>Enter</code> to accept defaults; YAML, <code>.env</code>, and Git confirmations default to Yes (<code>[Y/n]</code>). Cancel anytime with <code>Ctrl+D</code>.
 			</p>
 		</div>
 
@@ -42,7 +42,7 @@ import { WIZARD_STEPS } from '../../data/seed';
 				<div class="wizard-terminal-frame" id="wizard-live-terminal" aria-live="polite" data-root-anchor>
 					<div class="wizard-term-head">
 						<span class="wizard-term-cmd">$ seed</span>
-						<span class="wizard-term-counter" data-wizard-counter>Step 1 of 7</span>
+						<span class="wizard-term-counter" data-wizard-counter>Step 1 of {WIZARD_STEPS.length}</span>
 					</div>
 
 					<div class="wizard-term-panels">
@@ -144,7 +144,7 @@ import { WIZARD_STEPS } from '../../data/seed';
 		block-size: 100%;
 		background-color: var(--sprout-400);
 		transform-origin: top center;
-		transform: scaleY(0.143);
+		transform: scaleY(0.125);
 		transition: transform var(--dur-base) var(--ease-out);
 	}
 

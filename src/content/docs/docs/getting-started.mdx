@@ -1,75 +1,211 @@
 ---
-title: Getting Started
-description: Install Spring Seed on Linux, macOS, or WSL and scaffold your first Spring Boot project directly from the terminal.
+title: Overview & Installation
+description: Product overview, platform requirements, curl installer, manual download, source builds, upgrading, and quick start for Spring Seed.
 ---
 
 import Callout from '../../../components/docs/Callout.astro';
 
-**Spring Seed** is an interactive CLI tool for Linux, macOS, and WSL that scaffolds Spring Boot projects with [Spring Initializr](https://start.spring.io). Choose your build system, language, Spring Boot version, dependencies, and project metadata without opening a browser. Seed downloads the project, prepares your configuration, and optionally sets up `.env` files and Git.
+**Spring Seed** (`seed`) is a self-contained, zero-JVM-required native CLI tool for Linux, macOS, and WSL that scaffolds Spring Boot projects directly from your terminal using [Spring Initializr](https://start.spring.io).
 
-## Prerequisites
+| Property | Value |
+|---|---|
+| **Product Name** | Spring Seed |
+| **CLI Binary** | `seed` |
+| **Current Version** | `1.1.2` (`dev.ayman:seed:1.1.2`) |
+| **Upstream Backend** | [Spring Initializr](https://start.spring.io) (`https://start.spring.io`) |
+| **Repository** | [github.com/AymanHazem/Spring-Seed](https://github.com/AymanHazem/Spring-Seed) |
+| **Author & License** | [Ayman Hazem](https://github.com/AymanHazem) · [MIT License](https://github.com/AymanHazem/Spring-Seed/blob/main/LICENSE) |
 
-- Linux (`x86_64` / `arm64`), macOS (Apple Silicon / Intel), or WSL
-- Internet access
-- Git installed and configured (optional, only for Git initialization)
+You can run Seed in two modes:
 
-No Java installation is needed: Seed ships as a self-contained native binary.
+1. **Interactive Wizard Mode (`seed`)**: an 8-step numbered terminal flow with live fuzzy dependency search, smart defaults, and post-generation prompts.
+2. **Non-Interactive / Flags Mode (`seed init ...` or direct root flags)**: one-shot project scaffolding designed for fast local workflows, scripts, and automation.
 
-## Install
+After extracting the project archive from `start.spring.io`, Seed optionally migrates `application.properties` to `application.yml`, bootstraps `.env` and `.env.example` with `spring.config.import` configured, appends `/.env` to `.gitignore`, and initializes Git with an `Initial commit`.
 
-Run the installer script to download the release matching your OS and CPU architecture:
+## Feature Summary
+
+| Feature | Summary |
+|---|---|
+| **Zero-dependency native binary** | Compiled ahead of time with GraalVM Native Image; no JDK or JRE required at runtime. |
+| **Interactive wizard** | 8-step numbered prompt flow plus YAML, `.env`, and Git confirmations with `Enter`-to-accept defaults. |
+| **One-shot flags mode** | Generate complete projects in a single command (`seed init my-app -d web,data-jpa --java 21`). |
+| **Fuzzy dependency search** | 7-tier ranked search across IDs, names, tokens, and descriptions with Levenshtein typo tolerance (edit distance `<= 2`). |
+| **Typo-tolerant flag validation** | Unknown dependency IDs in flags mode trigger fuzzy suggestions (`Did you mean 'postgresql'?`). |
+| **Live Initializr metadata + cache** | Fetches real-time options from `start.spring.io/metadata/client` with a 1-hour validated local cache and stale-cache fallback on network failure. |
+| **Safe output handling** | `--path` targets a parent directory; artifact path-traversal validation, Zip Slip protection, and refusal to overwrite non-empty directories. |
+| **YAML migration** | Cleanly migrates generated `application.properties` entries into `application.yml` and deletes `application.properties` so only one config file remains. |
+| **`.env` bootstrapping** | Creates `.env` (preserving existing secrets) and `.env.example`, appends `/.env` to `.gitignore`, and idempotently injects `spring.config.import`. |
+| **Git initialization** | Optionally runs `git init`, `git add .`, and `git commit -m "Initial commit"` with graceful non-fatal fallback if Git is unavailable or unconfigured. |
+| **Background & manual update checks** | Non-blocking 24-hour GitHub Releases check (auto-disabled in CI or via `SEED_NO_UPDATE_CHECK=1`), plus explicit `seed update`. |
+| **Upstream Initializr safeguards** | Automatically filters or warns about unstable SNAPSHOT and milestone Boot versions for Gradle projects and strips `.RELEASE` suffixes where needed. |
+
+## System Requirements & Platform Support
+
+Spring Seed ships as a standalone native executable. **No Java installation (JDK or JRE) is required at runtime.**
+
+| Platform | Architecture | Release Asset Name | Notes |
+|---|---|---|---|
+| **Linux** | `x86_64` / `amd64` | `seed-linux-amd64` | Built on `ubuntu-22.04` for broad `glibc` compatibility; compiled with `-march=compatibility` for older CPUs. |
+| **Linux** | `arm64` / `aarch64` | `seed-linux-arm64` | Built on `ubuntu-22.04-arm`. |
+| **macOS** | Apple Silicon (`arm64`) | `seed-darwin-arm64` | Installer detects Rosetta 2 shells (`sysctl.proc_translated = 1`) and prefers the native `arm64` build. |
+| **macOS** | Intel (`amd64`) | `seed-darwin-amd64` | Built on `macos-15-intel`. |
+| **Windows (WSL / WSL2)** | `x86_64` or `arm64` | `seed-linux-amd64` / `seed-linux-arm64` | Run inside WSL. Native Windows (`MINGW*`, `MSYS*`, `CYGWIN*`, PowerShell, CMD) is **not supported**. |
+
+### Runtime Prerequisites
+
+- **OS:** Linux, macOS, or Windows Subsystem for Linux (WSL).
+- **Network:** Internet access to `https://start.spring.io` (to download generated project ZIPs and refresh metadata) and optionally `https://api.github.com` / `https://github.com` (for installation and update checks).
+- **Installer tools (for `install.sh`):** `curl` or `wget`, and `sha256sum` or `shasum` (for SHA-256 verification).
+- **Git (optional):** Required only if using Git repository initialization (`--git` or answering `y` in the wizard).
+
+### Build-From-Source Prerequisites
+
+- **GraalVM JDK 25** with `native-image` (`.sdkmanrc` pins `java=25.0.4-graal`) for native compilation and running the shaded JAR.
+- **Apache Maven 3.9+**.
+- **Platform C/C++ native toolchain** required by GraalVM `native-image` (such as `gcc`/`glibc-devel`/`zlib-devel` on Linux or Xcode Command Line Tools on macOS).
+
+## Quick Install (Recommended)
+
+Run the official installer script:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/AymanHazem/Spring-Seed/main/install.sh | sh
 ```
 
-The installer detects your OS and CPU, downloads the matching binary from the latest [GitHub Release](https://github.com/AymanHazem/Spring-Seed/releases), verifies its SHA-256 checksum, installs it to `~/.local/bin/seed`, and adds that directory to your `PATH` if needed.
+### What `install.sh` Does Step by Step
 
-### Installer Options
+1. **Detects OS and CPU architecture** via `uname -s` and `uname -m`:
+   - Maps `Linux` to `linux` and `Darwin` to `darwin`. Rejects `MINGW*`, `MSYS*`, and `CYGWIN*` with a message directing users to WSL.
+   - Maps `x86_64`/`amd64` to `amd64` and `arm64`/`aarch64` to `arm64`.
+   - On macOS, if running inside a Rosetta 2 shell (`sysctl -n sysctl.proc_translated` equals `1`), switches automatically from `amd64` to native `arm64`.
+2. **Resolves the release version:** when `SEED_VERSION` is unset (`latest`), follows the HTTP redirect on `https://github.com/AymanHazem/Spring-Seed/releases/latest` to find the exact tag (e.g. `v1.1.2`), falling back to `/releases/latest/download` if needed.
+3. **Downloads the matching binary** (`seed-<os>-<arch>`) into a temporary directory (cleaned up via `trap` on `EXIT INT TERM`) using `curl` (3 retries + progress bar on TTY) or `wget`.
+4. **Verifies SHA-256 integrity:** downloads `checksums.txt` from the same release URL and checks the hash with `sha256sum` or `shasum -a 256`. Aborts immediately on download failure, missing asset entry, or hash mismatch (skips with a notice only if neither tool is installed).
+5. **Installs the executable** to `$SEED_INSTALL_DIR/seed` (default `$HOME/.local/bin/seed`) with `chmod +x` and atomic overwrite (`mv -f`).
+6. **Verifies execution** by running `<install_dir>/seed --version`, aborting if execution fails.
+7. **Updates `PATH` in your shell profile** (unless already in `$PATH`, already referenced in the rc file, or `SEED_NO_MODIFY_PATH=1`):
 
-Pass environment variables on the `sh` side of the pipe to pin a release or pick a custom directory:
+| Detected `$SHELL` | Profile File Modified | Line Appended |
+|---|---|---|
+| `zsh` | `${ZDOTDIR:-$HOME}/.zshrc` | `export PATH="<dir>:$PATH"` |
+| `bash` (macOS) | `$HOME/.bash_profile` | `export PATH="<dir>:$PATH"` |
+| `bash` (Linux / WSL) | `$HOME/.bashrc` | `export PATH="<dir>:$PATH"` |
+| `fish` | `$HOME/.config/fish/config.fish` | `fish_add_path "<dir>"` |
+| Other / POSIX `sh` | `$HOME/.profile` | `export PATH="<dir>:$PATH"` |
+
+Each appended block is preceded by the marker comment `# Added by Spring Seed installer`.
+
+### Installer Customization Options
+
+Pass environment variables on the `sh` side of the pipe:
 
 ```bash
-# Install a specific version
-curl -fsSL https://raw.githubusercontent.com/AymanHazem/Spring-Seed/main/install.sh | SEED_VERSION=v1.1.0 sh
+# Install a specific release tag
+curl -fsSL https://raw.githubusercontent.com/AymanHazem/Spring-Seed/main/install.sh | SEED_VERSION=v1.1.2 sh
 
-# Install somewhere else, and don't touch shell rc files
+# Install to a custom directory without modifying shell rc files
 curl -fsSL https://raw.githubusercontent.com/AymanHazem/Spring-Seed/main/install.sh | SEED_INSTALL_DIR="$HOME/bin" SEED_NO_MODIFY_PATH=1 sh
+
+# Install from a private mirror or local HTTP server (air-gapped networks or testing)
+curl -fsSL https://raw.githubusercontent.com/AymanHazem/Spring-Seed/main/install.sh | SEED_DOWNLOAD_BASE_URL="https://mirror.internal/seed/v1.1.2" sh
+
+# Disable ANSI colors during installation
+curl -fsSL https://raw.githubusercontent.com/AymanHazem/Spring-Seed/main/install.sh | NO_COLOR=1 sh
 ```
+
+## Manual Binary Download
+
+1. Download the appropriate binary (`seed-linux-amd64`, `seed-linux-arm64`, `seed-darwin-arm64`, or `seed-darwin-amd64`) and `checksums.txt` from [GitHub Releases](https://github.com/AymanHazem/Spring-Seed/releases).
+2. Verify the SHA-256 checksum:
+
+```bash
+sha256sum -c --ignore-missing checksums.txt
+# On macOS:
+shasum -a 256 -c --ignore-missing checksums.txt
+```
+
+3. Make executable and place on your `PATH`:
+
+```bash
+chmod +x seed-linux-amd64
+mkdir -p ~/.local/bin
+mv seed-linux-amd64 ~/.local/bin/seed
+```
+
+## Build & Install from Source
+
+### Option A: Native Binary (Recommended)
+
+Requires **GraalVM JDK 25** (with `native-image`) and **Maven 3.9+**. If you use [SDKMAN!](https://sdkman.io/), run `sdk env` inside the cloned repository to load `25.0.4-graal` automatically from `.sdkmanrc`.
+
+```bash
+git clone https://github.com/AymanHazem/Spring-Seed.git
+cd Spring-Seed
+
+# Build the self-contained native binary (can take several minutes)
+mvn -Pnative clean package
+
+# Install globally
+sudo cp target/seed /usr/local/bin/seed
+sudo chmod +x /usr/local/bin/seed
+```
+
+### Option B: Executable Shaded JAR (JVM Mode)
+
+To run on a standard JDK 25 without GraalVM native compilation:
+
+```bash
+git clone https://github.com/AymanHazem/Spring-Seed.git
+cd Spring-Seed
+
+mvn clean package
+java -jar target/seed-1.1.2.jar --version
+```
+
+The `maven-shade-plugin` bundles all runtime dependencies into a single fat JAR with `Main-Class: dev.ayman.seed.SeedCli` and `Enable-Native-Access: ALL-UNNAMED` in its manifest.
 
 ## Verify Installation
 
 ```bash
 seed --version
+# Expected output:
 # seed 1.1.2
+
+seed --help
 ```
 
-## Install from Source
-
-Building from source requires Maven 3.9+, GraalVM JDK 25 with `native-image`, and GraalVM's native compiler toolchain for your platform. The resulting binary does not require a JVM at runtime.
+If `seed` is not found immediately after installation, open a new terminal session or export the directory manually:
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/AymanHazem/Spring-Seed.git
-cd Spring-Seed
-
-# 2. Build the native binary (requires GraalVM JDK 25 + native-image).
-# Native compilation can take several minutes.
-mvn -Pnative clean package
-
-# 3. Install globally
-sudo cp target/seed /usr/local/bin/seed
-sudo chmod +x /usr/local/bin/seed
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
-## Uninstall
+## Upgrading & Uninstalling
 
-Delete the binary and the metadata cache, then remove the `# Added by Spring Seed installer` line from your shell rc file:
+### Upgrading
+
+Re-run the installer command to atomically replace the existing binary with the latest release:
 
 ```bash
-rm ~/.local/bin/seed && rm -rf ~/.cache/seed
+curl -fsSL https://raw.githubusercontent.com/AymanHazem/Spring-Seed/main/install.sh | sh
 ```
 
-<Callout variant="tip" title="First command">
-Run <code>seed</code> with no arguments to launch the 7-step interactive wizard, or run <code>seed init my-app -d web,data-jpa --java 21</code> for one-shot generation.
+### Uninstalling
+
+1. Remove the binary and local cache directory:
+
+```bash
+rm -f ~/.local/bin/seed
+rm -rf ~/.cache/seed
+```
+
+*(If installed to a custom location such as `/usr/local/bin/seed`, remove that binary path instead.)*
+
+2. Remove the `# Added by Spring Seed installer` comment and the `PATH` line beneath it from your shell rc file (`~/.bashrc`, `~/.zshrc`, `~/.bash_profile`, `~/.config/fish/config.fish`, or `~/.profile`).
+
+## Quick Start
+
+<Callout variant="tip" title="Scaffold your first project">
+Run <code>seed</code> with no generation flags to start the <a href="/docs/interactive-wizard/">8-step interactive wizard</a>, or run <code>seed init order-service -d web,data-jpa,postgresql,lombok --java 21</code> for <a href="/docs/non-interactive/">one-shot generation</a>.
 </Callout>

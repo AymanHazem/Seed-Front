@@ -1,0 +1,105 @@
+---
+title: Non-Interactive Mode
+description: Scaffold Spring Boot projects in a single scriptable command with seed init, build shortcuts, recipes, and typo-tolerant validation.
+---
+
+import Callout from '../../../components/docs/Callout.astro';
+
+Non-interactive mode lets you scaffold complete Spring Boot projects in a single command with zero prompts, ideal for fast local workflows, shell aliases, scripts, and CI pipelines.
+
+## Ways to Invoke Non-Interactive Mode
+
+```bash
+# Using the 'init' subcommand
+seed init order-service -d web,data-jpa,postgresql,lombok
+
+# Using subcommand aliases ('new' or 'create')
+seed new inventory-service -d web,mysql
+seed create billing-service -d web,actuator
+
+# Direct root invocation (no 'init' needed when any generation flag or artifact is supplied)
+seed my-quick-app -d web,devtools --java 21
+
+# Using all Spring Initializr defaults with zero flags
+seed init
+```
+
+<Callout variant="note" title="Defaults differ from the interactive wizard">
+In non-interactive mode, YAML migration is <strong>enabled by default</strong> (disable with <code>--properties</code> or <code>--no-yaml</code>), while <code>.env</code> scaffolding and Git initialization are <strong>disabled by default</strong> (opt in with <code>--env</code> and <code>--git</code>). See the full comparison in <a href="/docs/cli-reference/#interactive-vs-non-interactive-defaults">CLI Commands &amp; Flags</a>.
+</Callout>
+
+## Practical Recipes
+
+### Full Production-Style Microservice
+
+```bash
+seed init ecommerce-api \
+  --dependencies web,data-jpa,postgresql,security,actuator,lombok \
+  --type maven \
+  --java 21 \
+  --language java \
+  --group-id com.mycompany \
+  --name "E-Commerce API" \
+  --description "Core commerce REST service" \
+  --project-version 1.0.0-SNAPSHOT \
+  --package-name com.mycompany.ecommerce \
+  --path ./services \
+  --git \
+  --env
+```
+
+### Kotlin + Gradle Kotlin DSL Project
+
+```bash
+seed init analytics-worker \
+  -t gradle-kts \
+  -l kotlin \
+  -j 21 \
+  -d webflux,kafka \
+  --git
+```
+
+### Legacy `.properties` Configuration + WAR Packaging
+
+```bash
+seed init legacy-portal \
+  -t maven \
+  -d web \
+  --packaging war \
+  --properties
+```
+
+### Refreshing Metadata & Suppressing Update Checks in CI/Automation
+
+```bash
+SEED_NO_UPDATE_CHECK=1 NO_COLOR=1 seed init smoke-test \
+  -d web,actuator \
+  -p /tmp/ci-workspace \
+  --refresh
+```
+
+## Build System Shortcuts
+
+In non-interactive mode, `-t` / `--type` / `--build` accepts convenient aliases that map to Spring Initializr project type IDs:
+
+| Shortcut | Resolved Initializr Type ID |
+|---|---|
+| `maven` | `maven-project` |
+| `gradle` | `gradle-project` |
+| `gradle-kotlin` | `gradle-project-kotlin` |
+| `gradle-kts` | `gradle-project-kotlin` |
+| *(any exact Initializr ID)* | Passed through if present in metadata (case-insensitive) |
+
+## Typo-Tolerant Dependency Validation
+
+Every dependency ID passed to `-d` / `--deps` / `--dependencies` is validated case-insensitively against the live or cached Initializr catalog before making a `/starter.zip` request. If a dependency is misspelled, Seed uses `FuzzyMatcher` to suggest the closest match and exits with code `1`:
+
+```bash
+$ seed init my-app -d web,postgres
+
+  ✗ Error: Unknown dependency: 'postgres'. Did you mean 'postgresql'?
+```
+
+<Callout variant="tip" title="Missing a newly added starter?">
+If Spring Initializr recently added a dependency that is not yet in your local 1-hour cache, pass <code>--refresh</code> (or <code>-r</code>) to fetch fresh metadata before validation.
+</Callout>

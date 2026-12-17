@@ -1,0 +1,303 @@
+---
+---
+
+<div class="arch-flow not-content" role="region" aria-label="Spring Seed architecture and execution pipeline">
+	<div class="arch-panel">
+		<div class="arch-panel-head">
+			<span class="arch-panel-title">High-Level Component Architecture</span>
+			<span class="arch-panel-tag">dev.ayman.seed</span>
+		</div>
+
+		<div class="arch-layers">
+			<div class="arch-layer">
+				<span class="arch-layer-label">Entry</span>
+				<div class="arch-nodes">
+					<div class="arch-node arch-node--accent">
+						<code>SeedCli</code>
+						<span>Picocli root &amp; mode dispatch</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="arch-connector" aria-hidden="true"><span>↓ dispatches by flags / subcommand</span></div>
+
+			<div class="arch-layer">
+				<span class="arch-layer-label">Modes</span>
+				<div class="arch-nodes arch-nodes--3">
+					<div class="arch-node">
+						<code>WizardRunner</code>
+						<span>SelectionPrompt · DependencySelector · MetadataForm</span>
+					</div>
+					<div class="arch-node">
+						<code>NonInteractiveRunner</code>
+						<span>ProjectOptions + FuzzyMatcher validation</span>
+					</div>
+					<div class="arch-node">
+						<code>UpdateCommand</code>
+						<span>seed update / --check-update</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="arch-connector" aria-hidden="true"><span>↓ populates ProjectConfig &amp; invokes services</span></div>
+
+			<div class="arch-layer">
+				<span class="arch-layer-label">Services</span>
+				<div class="arch-nodes arch-nodes--3">
+					<div class="arch-node">
+						<code>MetadataService</code>
+						<span>GET /metadata/client · 1h cache + stale fallback</span>
+					</div>
+					<div class="arch-node">
+						<code>ProjectGeneratorService</code>
+						<span>GET /starter.zip · Zip Slip guard · pom.xml fix</span>
+					</div>
+					<div class="arch-node">
+						<code>UpdateService</code>
+						<span>Async / sync GitHub Releases · 24h cache</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="arch-connector" aria-hidden="true"><span>↓ post-processes extracted directory</span></div>
+
+			<div class="arch-layer">
+				<span class="arch-layer-label">Output</span>
+				<div class="arch-nodes arch-nodes--3">
+					<div class="arch-node">
+						<code>EnvFileWriter</code>
+						<span>YAML migration · .env · .gitignore · config import</span>
+					</div>
+					<div class="arch-node">
+						<code>GitInitializer</code>
+						<span>git init · add · Initial commit (non-fatal)</span>
+					</div>
+					<div class="arch-node">
+						<code>TerminalUi</code>
+						<span>Jansi · NO_COLOR/TTY · Project Created summary</span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="arch-panel">
+		<div class="arch-panel-head">
+			<span class="arch-panel-title">Project Generation Sequence</span>
+			<span class="arch-panel-tag">Wizard &amp; Non-Interactive</span>
+		</div>
+		<ol class="seq-list">
+			<li>
+				<span class="seq-num">01</span>
+				<div>
+					<strong>Background update check:</strong> <code>UpdateService.startBackgroundCheck()</code> launches asynchronously (skipped in CI or <code>SEED_NO_UPDATE_CHECK=1</code>).
+				</div>
+			</li>
+			<li>
+				<span class="seq-num">02</span>
+				<div>
+					<strong>Metadata resolution:</strong> <code>MetadataService.getMetadata(forceRefresh)</code> loads validated <code>~/.cache/seed/metadata.json</code> if fresh (&lt; 1h), otherwise fetches <code>GET /metadata/client</code> with stale-cache fallback on failure.
+				</div>
+			</li>
+			<li>
+				<span class="seq-num">03</span>
+				<div>
+					<strong>Configuration &amp; path validation:</strong> Runner builds <code>ProjectConfig</code>, validates dependency IDs via <code>FuzzyMatcher</code>, and resolves <code>&lt;parent&gt;/&lt;artifact&gt;</code>.
+				</div>
+			</li>
+			<li>
+				<span class="seq-num">04</span>
+				<div>
+					<strong>Archive download &amp; safe extraction:</strong> <code>ProjectGeneratorService.generate()</code> downloads <code>/starter.zip</code>, rejects non-empty target dirs, blocks Zip Slip paths, extracts files, and strips <code>.RELEASE</code> in <code>pom.xml</code>.
+				</div>
+			</li>
+			<li>
+				<span class="seq-num">05</span>
+				<div>
+					<strong>Config normalization &amp; .env setup:</strong> <code>EnvFileWriter.normalizeConfigFormat()</code> migrates properties to YAML if enabled, then <code>writeEnvFiles()</code> writes <code>.env</code>, <code>.env.example</code>, <code>.gitignore</code>, and <code>spring.config.import</code>.
+				</div>
+			</li>
+			<li>
+				<span class="seq-num">06</span>
+				<div>
+					<strong>Git init &amp; summary:</strong> <code>GitInitializer.init()</code> runs after <code>/.env</code> is ignored (non-fatal on error), <code>TerminalUi</code> prints the summary box, and <code>UpdateService.printNoticeIfAvailable()</code> checks <code>getNow(null)</code> without blocking.
+				</div>
+			</li>
+		</ol>
+	</div>
+</div>
+
+<style>
+	.arch-flow {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-5);
+		margin-block: var(--space-6);
+	}
+
+	.arch-panel {
+		background-color: var(--ink-900);
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-md);
+		overflow: clip;
+	}
+
+	.arch-panel-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+		padding-block: var(--space-3);
+		padding-inline: var(--space-4);
+		background-color: var(--forest-900);
+		border-block-end: 1px solid var(--border-subtle);
+	}
+
+	.arch-panel-title {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		color: var(--ivory-100);
+	}
+
+	.arch-panel-tag {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		color: var(--sprout-400);
+	}
+
+	.arch-layers {
+		padding: var(--space-5);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	.arch-layer {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-2);
+		align-items: start;
+	}
+
+	.arch-layer-label {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--sage-300);
+		padding-block-start: 0.35rem;
+	}
+
+	.arch-nodes {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-3);
+	}
+
+	.arch-node {
+		padding: var(--space-3);
+		background-color: var(--ink-950);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-sm);
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.arch-node--accent {
+		border-color: var(--sprout-border);
+		background-color: rgba(212, 225, 87, 0.06);
+	}
+
+	.arch-node code {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		color: var(--ivory-100);
+	}
+
+	.arch-node--accent code {
+		color: var(--sprout-400);
+	}
+
+	.arch-node span {
+		font-size: 0.78rem;
+		color: var(--sage-300);
+		line-height: 1.45;
+	}
+
+	.arch-connector {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		color: var(--sage-300);
+		padding-inline-start: var(--space-2);
+	}
+
+	.seq-list {
+		list-style: none;
+		margin: 0;
+		padding: var(--space-5);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	.seq-list li {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--space-3);
+		padding: var(--space-3);
+		background-color: var(--ink-950);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-sm);
+		font-size: var(--text-sm);
+		color: var(--parchment-200);
+		line-height: 1.55;
+	}
+
+	.seq-list strong {
+		color: var(--ivory-100);
+	}
+
+	.seq-list code {
+		font-family: var(--font-mono);
+		font-size: 0.85em;
+		color: var(--ivory-100);
+		background-color: var(--forest-900);
+		padding-inline: 0.3em;
+		padding-block: 0.08em;
+		border-radius: var(--radius-xs);
+	}
+
+	.seq-num {
+		flex-shrink: 0;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		inline-size: 28px;
+		block-size: 24px;
+		border-radius: var(--radius-xs);
+		background-color: rgba(212, 225, 87, 0.14);
+		border: 1px solid var(--sprout-border);
+		color: var(--sprout-400);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 600;
+		margin-block-start: 0.1rem;
+	}
+
+	@media (min-width: 48rem) {
+		.arch-layer {
+			grid-template-columns: 4.75rem minmax(0, 1fr);
+			gap: var(--space-4);
+		}
+		.arch-connector {
+			padding-inline-start: 5.75rem;
+		}
+		.arch-nodes--3 {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+</style>

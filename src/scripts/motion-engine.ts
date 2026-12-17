@@ -1241,14 +1241,14 @@ async function initChoreography(wizardCtrl: ReturnType<typeof createWizardContro
 			);
 		});
 
-		// Scene 3: Pinned 7-step Wizard (desktop only so mobile scrolls naturally)
+		// Scene 3: Pinned 8-step Wizard (desktop only so mobile scrolls naturally)
 		if (wizardCtrl && window.matchMedia('(min-width: 64rem)').matches) {
 			const pinTarget = wizardCtrl.section.querySelector<HTMLElement>('[data-wizard-pin]');
 			if (pinTarget) {
 				ScrollTrigger.create({
 					trigger: pinTarget,
 					start: 'top 112px',
-					end: '+=1550',
+					end: '+=1750',
 					pin: true,
 					scrub: 0.35,
 					onUpdate: (self) => {

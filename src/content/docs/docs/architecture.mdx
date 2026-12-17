@@ -1,17 +1,107 @@
 ---
-title: Project Architecture
-description: Explore the Spring Seed codebase layout and core Java libraries used to build the GraalVM native binary.
+title: Architecture, Testing & Releases
+description: Technology stack, source tree, component & execution flow, upstream compatibility safeguards, GraalVM native image config, JUnit 5 tests, and GitHub Actions release pipeline.
 ---
 
 import ProjectTree from '../../../components/docs/ProjectTree.astro';
+import ArchitectureFlow from '../../../components/docs/ArchitectureFlow.astro';
 
-Spring Seed is written in Java and compiled into a native binary with GraalVM `native-image`. It uses **Picocli** for CLI parsing, **Jackson** for JSON, **Jansi** for terminal styling, and Java's HTTP client for Initializr requests.
+Spring Seed is written in Java 25 and compiled ahead of time into a zero-JVM native executable using GraalVM `native-image`.
 
-## Source Structure
+## Technology Stack
 
-Expand or collapse packages below to inspect how the CLI, wizard, services, and utilities are organized:
+| Component | Technology / Version | Role |
+|---|---|---|
+| **Language / Runtime** | Java 25 (GraalVM `25.0.4-graal`) | Core implementation and AOT native compilation |
+| **CLI Framework** | Picocli `4.7.6` + `picocli-codegen` | Command/subcommand routing, flag parsing, help/version generation, compile-time GraalVM native hints |
+| **JSON Serialization** | Jackson Databind `2.20.2` | Parsing Initializr metadata, error payloads, GitHub Release JSON, and update cache |
+| **Terminal Styling** | Jansi `2.4.2` | Cross-platform ANSI colors, faint/bold styles, cursor line erasure |
+| **HTTP Client** | JDK `java.net.http.HttpClient` | Requests to `start.spring.io` and `api.github.com` (zero external HTTP dependencies) |
+| **Native Packaging** | `org.graalvm.buildtools:native-maven-plugin` `0.10.3` | Ahead-of-time native executable compilation (`seed`) |
+| **JAR Packaging** | `maven-shade-plugin` `3.6.0` | Self-contained uber-JAR packaging |
+| **Testing** | JUnit Jupiter `5.11.0`, SnakeYAML `2.3` (test scope) | Unit and integration tests; SnakeYAML validates Spring-strict YAML parsing without duplicate keys |
+
+## Source Tree & Module Responsibilities
+
+Expand or collapse packages below to inspect how the CLI, models, services, wizard, utilities, and GraalVM reflection metadata are organized:
 
 <ProjectTree />
+
+## System Architecture & Execution Flow
+
+<ArchitectureFlow />
+
+## Upstream Compatibility Handling (`ProjectGeneratorService`)
+
+1. **`.RELEASE` suffix normalization:** Spring Initializr metadata occasionally exposes Boot versions with a trailing `.RELEASE` (such as `4.0.3.RELEASE`). `ProjectGeneratorService` strips `.RELEASE` when building the `/starter.zip` query string and post-processes any generated `pom.xml` to strip `.RELEASE` from matching `<version>` tags.
+2. **Structured upstream error extraction:** when `/starter.zip` returns a non-200 HTTP status, Seed attempts to parse the JSON `"message"` field from the response body instead of printing raw JSON.
+3. **Gradle BOM 5xx diagnostic hint:** if HTTP status is `>= 500`, the project type starts with `gradle`, and the error message contains `"could not be resolved"` or `"Bom '"`, Seed appends a diagnostic explaining that this is a known upstream `start.spring.io` Gradle BOM resolution bug and suggesting Maven or retrying later.
+
+## GraalVM Native Image Details
+
+In `pom.xml`, the `native` Maven profile configures `native-maven-plugin` with:
+
+- `--no-fallback`: guarantees a pure standalone native executable (fails the build rather than silently falling back to a JVM-dependent image).
+- `-march=compatibility`: targets a portable CPU instruction baseline so release binaries run on older `x86-64` CPUs instead of requiring `x86-64-v3` AVX2.
+- `--enable-url-protocols=https,http`: enables TLS/HTTPS support for `java.net.http.HttpClient`.
+- `--enable-native-access=ALL-UNNAMED`: allows Jansi native console integration cleanly on Java 25.
+- `-H:+ReportExceptionStackTraces`: provides readable build-time diagnostics.
+- **Reflection registration:**
+  - `picocli-codegen` annotation processor generates Picocli reflection and resource configs at compile time.
+  - `src/main/resources/META-INF/native-image/reflect-config.json` explicitly registers all 9 Jackson DTO classes (`InitializrMetadata`, `SelectGroup`, `DependencyGroups`, `TextDefault`, `Dependency`, `DependencyGroup`, `ProjectType`, `Option`, `UpdateInfo`) with `allDeclaredFields`, `allDeclaredConstructors`, and `allDeclaredMethods`.
+
+## Local Development Commands
+
+```bash
+# Load pinned GraalVM JDK 25 (if using SDKMAN!)
+sdk env
+
+# Run full unit test suite
+mvn test
+
+# Build shaded fat JAR (fast iteration, no native-image wait)
+mvn clean package
+
+# Build native executable (target/seed)
+mvn -Pnative clean package
+
+# Smoke-test native executable
+./target/seed --version
+./target/seed --help
+```
+
+## Test Suite Overview (14 JUnit 5 Classes)
+
+The project uses **JUnit Jupiter 5.11.0** (configured with `--enable-native-access=ALL-UNNAMED` in `maven-surefire-plugin`) and **SnakeYAML 2.3** (to verify generated YAML loads strictly without duplicate keys, matching Spring Boot's parser). Components accept injected services and `BufferedReader`/`PrintWriter` streams for deterministic, offline unit tests.
+
+| Test Class | Coverage Area |
+|---|---|
+| `SeedCliTest` | Root CLI flag parsing (`-p`/`--path`, `-h`/`--help`, `-V`/`--version`, `-v`/`--project-version`). |
+| `cli/InitCommandTest` | Non-interactive scaffolding defaults, flag overrides, build type aliases, dependency validation, fuzzy typo suggestions, root delegation, `init`/`new`/`create` subcommand parsing. |
+| `cli/UpdateCommandTest` | `seed update` output formatting, exit codes (`0` vs `1`), `--force`/`--refresh` handling. |
+| `wizard/WizardRunnerTest` | Interactive wizard flow, Gradle unstable Boot version filtering, output path resolution, artifact validation, cancellation (`EOF`). |
+| `DependencySelectorTest` | Featured list display, search/toggle/clear/done loop, pagination, integer overflow handling. |
+| `SelectionPromptTest` | Numbered single-choice prompts, defaults, invalid input retry, `[Y/n]` handling. |
+| `ProjectConfigTest` | Package name derivation (`derivePackageName()`) across special characters and hyphens. |
+| `MetadataParserTest` | Jackson deserialization of `start.spring.io` metadata JSON into model DTOs. |
+| `service/MetadataServiceTest` | Metadata validation contract, cache freshness, stale-cache fallback behavior. |
+| `service/ProjectGeneratorServiceTest` | `/starter.zip` URL encoding, `.RELEASE` suffix stripping, overwrite refusal on non-empty dirs, Zip Slip rejection, upstream error JSON parsing, and Gradle BOM hint. |
+| `service/UpdateServiceTest` | SemVer comparison (`isNewer`), 24h cache read/write, CI / `SEED_NO_UPDATE_CHECK` opt-out, GitHub API response and HTTP 403/404 handling. |
+| `EnvFileWriterTest` | Property-to-YAML migration, comment-only cleanup, single-file invariant, secret preservation in `.env`, idempotent `spring.config.import` injection (flat, nested, mixed, indexed, multi-document YAML), SnakeYAML strict load checks. |
+| `FuzzyMatcherTest` | All 7 scoring tiers and Levenshtein edit distance typo matching. |
+| `util/TerminalUiTest` | `NO_COLOR`, `TERM=dumb`, `CLICOLOR_FORCE`, and pure-JDK terminal detection fallback. |
+
+## CI/CD Release Pipeline (`.github/workflows/release.yml`)
+
+Triggered on tag pushes matching `v*` (or manual `workflow_dispatch`):
+
+1. **Job 1 (`test`, `ubuntu-latest`, GraalVM 25):** verifies the Git tag `vX.Y.Z` matches both `<version>` in `pom.xml` and `version = "seed X.Y.Z"` in `SeedCli.java`, then runs `mvn -B test`.
+2. **Job 2 (`build`, 4-target matrix, `fail-fast: false`):** compiles native binaries with `mvn -B -Pnative clean package -DskipTests`, smoke-tests `--version` and `--help`, and uploads artifacts:
+   - `ubuntu-22.04` -> `seed-linux-amd64`
+   - `ubuntu-22.04-arm` -> `seed-linux-arm64`
+   - `macos-latest` -> `seed-darwin-arm64`
+   - `macos-15-intel` -> `seed-darwin-amd64`
+3. **Job 3 (`release`, tag pushes only):** downloads all 4 binaries, generates `checksums.txt` via `sha256sum seed-* > checksums.txt`, and publishes a GitHub Release with all 4 binaries, `checksums.txt`, `install.sh`, and auto-generated release notes. Tags containing `-` (such as `v1.2.0-rc1`) are automatically marked as pre-releases.
 
 ## License & Author
 

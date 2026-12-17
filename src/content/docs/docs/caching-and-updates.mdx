@@ -1,43 +1,102 @@
 ---
-title: Metadata Cache & Updates
-description: Understand Spring Seed's one-hour local Initializr metadata cache and 24-hour background update checks.
+title: Caching & Updates
+description: Spring Initializr metadata cache lifecycle, validation contract, stale-cache fallback, 24-hour background update checks, SemVer rules, and CI opt-out.
 ---
 
 import Callout from '../../../components/docs/Callout.astro';
 
-## Metadata Cache
+Spring Seed caches Initializr metadata and GitHub Releases checks locally under `~/.cache/seed/` so repeated runs stay fast without blocking on redundant network requests.
 
-Spring Seed caches Spring Initializr metadata locally so consecutive runs feel immediate without hitting `start.spring.io` on every prompt.
+## Spring Initializr Metadata Cache (`MetadataService`)
 
-| Setting | Value |
+| Setting | Detail |
 |---|---|
-| Cache file | `~/.cache/seed/metadata.json` |
-| Freshness period | **1 hour**, based on the cache file's modification time |
-| Force refresh | `seed --refresh` or `seed -r` |
+| **Upstream Endpoint** | `GET https://start.spring.io/metadata/client` (`Accept: application/json`, `User-Agent: seed-cli/1.0`) |
+| **Timeouts** | 10s connect timeout, 15s request timeout, follows normal HTTP redirects |
+| **Cache File** | `~/.cache/seed/metadata.json` |
+| **Freshness TTL** | **1 hour** (measured via file `lastModifiedTime`) |
+| **Force Refresh** | `seed --refresh` / `seed -r` or `seed init --refresh` |
 
-Seed validates metadata before using it. A fresh, valid cache avoids a metadata request. An expired, invalid, or missing cache triggers a fetch; `--refresh` also triggers a fetch regardless of age.
+### Cache Resolution & Fallback Lifecycle
 
-If a refresh fails and valid cached metadata is available, Seed falls back to that cache, even with `--refresh`. If neither the fetch nor the cache is usable, it reports an error.
+1. If `~/.cache/seed/metadata.json` exists, Seed reads and **validates** it.
+2. If valid, fresh (`< 1 hour` old), and `--refresh` was **not** passed, Seed returns the cached metadata immediately with zero network requests.
+3. Otherwise, Seed fetches fresh metadata from `start.spring.io/metadata/client`, validates the JSON structure, writes it to `~/.cache/seed/metadata.json`, and returns it.
+4. **Graceful stale fallback:** if the network fetch fails (offline, timeout, or HTTP error) **and** a previously loaded valid cached copy exists (even if older than 1 hour, and even when `--refresh` was requested), Seed falls back to the cached copy instead of failing.
+5. If neither the network fetch nor the local cache produces valid metadata, Seed reports an error (attaching any cache parse or validation error as a suppressed exception).
 
 <Callout variant="note" title="Network still required for project download">
-Caching does not make project generation offline: downloading the generated project ZIP still requires access to <code>start.spring.io</code>.
+Caching avoids redundant metadata fetches, but generating a project still downloads a ZIP archive from <code>https://start.spring.io/starter.zip</code>, which requires an active internet connection.
 </Callout>
 
-## Automatic Update Checks
+### Metadata Validation Contract
 
-Seed periodically checks for new releases on GitHub in the background:
+Before accepting metadata from either the local cache or `start.spring.io`, `MetadataService.validate()` enforces:
 
-- **Periodic check**: Runs asynchronously once every 24 hours without slowing down command execution, caching state in `~/.cache/seed/update-check.json`. If a new version is available, a friendly upgrade banner is displayed.
-- **Manual check**: Run `seed update` (or `seed update --force` to bypass cache) anytime to verify your version against GitHub Releases.
-- **Opt-out**: Disable background checks in scripts or CI environments with `SEED_NO_UPDATE_CHECK=1` or `CI=true`.
+- Non-null response body.
+- Selectable `type` options (with `tags.format == "project"`), `language`, `bootVersion`, `packaging`, and `javaVersion`, each with at least one selectable value and a non-blank default that exists in the selectable list.
+- Non-null default values for `groupId`, `artifactId`, and `version`.
+
+## Update Checks (`UpdateService` & `UpdateCommand`)
+
+| Setting | Detail |
+|---|---|
+| **Upstream Endpoint** | `GET https://api.github.com/repos/AymanHazem/Spring-Seed/releases/latest` (`Accept: application/vnd.github+json`, `User-Agent: seed-cli/<version>`) |
+| **Timeouts** | 2s connect timeout, 3s request timeout |
+| **Cache File** | `~/.cache/seed/update-check.json` (`{"lastChecked": <epochMs>, "latestVersion": "<tag>"}`) |
+| **Freshness TTL** | **24 hours** |
+
+### Automatic Background Checks
+
+- Triggered automatically at the start of both interactive wizard and non-interactive generation runs via `CompletableFuture.supplyAsync()`.
+- **Completely non-blocking:** at the end of project generation, Seed calls `backgroundCheckFuture.getNow(null)`. If the check has not finished yet, Seed does not wait and never slows down the CLI.
+- All network or cache errors during background checks are silently ignored.
+- When a newer release is detected (from fresh cache or a completed background check), Seed prints an upgrade banner after the project summary:
+
+```text
+Update available! v1.1.2 -> v1.2.0
+Run: curl -fsSL https://raw.githubusercontent.com/AymanHazem/Spring-Seed/main/install.sh | sh to update.
+```
+
+### Manual Checks (`seed update`)
+
+Manual checks run synchronously, reading the 24-hour cache unless `-f`/`--force`/`-r`/`--refresh` is passed:
 
 ```bash
-# Check manually against GitHub Releases
-seed update
+seed update             # Check using 24-hour local cache if fresh
+seed update --force     # Bypass cache and query GitHub Releases API
+seed update -f          # Short form of --force
+seed update --refresh   # Alias for --force
+seed check-update       # Subcommand alias
+seed --check-update     # Root flag alias
+```
 
-# Bypass the 24-hour cache
-seed update --force
+Output outcomes:
+- Upgrade banner (exit `0`)
+- `✔ Spring Seed is up to date (v1.1.2).` (exit `0`)
+- `✗ Failed to check for updates: <reason>` (exit `1`), with explicit messages for HTTP `404` (*No releases found on GitHub.*) and HTTP `403` (*GitHub API rate limit exceeded. Please try again later.*)
 
-# Disable background checks in CI or scripts
+### SemVer Comparison Rules (`UpdateService.isNewer`)
+
+- Strips leading `v` or `V` prefixes.
+- Splits base numeric version segments on `.` and compares numerically left-to-right (missing trailing segments treated as `0`).
+- If base numeric segments are equal, a stable release is considered newer than a pre-release or snapshot containing `-` (for example, `1.1.2` > `1.1.2-SNAPSHOT`).
+
+### Disabling Automatic Update Checks
+
+Background update checks are skipped automatically if either environment variable is set:
+
+- `SEED_NO_UPDATE_CHECK` is set to any non-blank value other than `0` or `false` (for example, `SEED_NO_UPDATE_CHECK=1`).
+- `CI` is set to `true` or `1` (case-insensitive).
+
+```bash
 SEED_NO_UPDATE_CHECK=1 seed init my-app -d web
+```
+
+### Clearing Caches
+
+Delete `~/.cache/seed` anytime; Seed recreates the directory automatically on the next run:
+
+```bash
+rm -rf ~/.cache/seed
 ```

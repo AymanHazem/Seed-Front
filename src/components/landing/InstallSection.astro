@@ -5,7 +5,7 @@ const installTabs = [
 	{
 		id: 'curl',
 		label: 'curl installer',
-		note: 'Detects your OS and CPU, verifies the SHA-256 checksum, installs to ~/.local/bin/seed, and updates PATH if needed.',
+		note: 'Detects OS, CPU (including Rosetta 2 on Apple Silicon), verifies SHA-256 against checksums.txt, installs to ~/.local/bin/seed, and updates PATH.',
 		cmd: INSTALL_COMMANDS.curl,
 	},
 	{
@@ -16,20 +16,26 @@ const installTabs = [
 	},
 	{
 		id: 'dir',
-		label: 'Custom dir',
-		note: 'Choose a custom install directory and skip editing shell rc files with SEED_NO_MODIFY_PATH=1.',
+		label: 'Custom & mirror',
+		note: 'Pick a custom install path, skip editing shell rc files with SEED_NO_MODIFY_PATH=1, or install from a private mirror via SEED_DOWNLOAD_BASE_URL.',
 		cmd: INSTALL_COMMANDS.customDir,
 	},
 	{
 		id: 'source',
-		label: 'From source',
-		note: 'Requires Maven 3.9+, GraalVM JDK 25 with native-image, and the native compiler toolchain. No JVM needed at runtime.',
+		label: 'Native source',
+		note: 'Requires GraalVM JDK 25 (25.0.4-graal in .sdkmanrc), Maven 3.9+, and platform C/C++ toolchain. Produces a zero-JVM native binary.',
 		cmd: INSTALL_COMMANDS.source,
+	},
+	{
+		id: 'jar',
+		label: 'Shaded JAR',
+		note: 'Build and run on a standard JDK 25 without GraalVM native compilation. Includes Main-Class and Enable-Native-Access manifest entries.',
+		cmd: INSTALL_COMMANDS.shadedJar,
 	},
 	{
 		id: 'uninstall',
 		label: 'Uninstall',
-		note: 'Remove the binary, clear ~/.cache/seed, and delete the "# Added by Spring Seed installer" line from your shell rc file.',
+		note: 'Remove the binary, clear ~/.cache/seed, and delete the "# Added by Spring Seed installer" block from your shell rc file.',
 		cmd: INSTALL_COMMANDS.uninstall,
 	},
 ];
@@ -40,7 +46,7 @@ const installTabs = [
 		<div class="install-header" data-section-head>
 			<h2 id="install-heading" class="section-title" data-section-title>Install in one line. Zero Java runtime needed.</h2>
 			<p class="install-lead" data-section-lead>
-				Ships as a self-contained GraalVM native binary. Prerequisites: Linux (<code>x86_64</code> / <code>arm64</code>), macOS (Apple Silicon / Intel), or WSL; internet access; and Git (optional, only for Git initialization).
+				Ships as a self-contained GraalVM native binary (compiled with <code>-march=compatibility</code>). Runs on Linux (<code>x86_64</code> / <code>arm64</code>), macOS (Apple Silicon / Intel), and WSL. Native Windows shells are not supported; use WSL2.
 			</p>
 		</div>
 
@@ -107,8 +113,8 @@ const installTabs = [
 						<path class="check-path" data-check-path d="M7.5 12.5 L10.8 15.6 L16.8 9.2" stroke="#D4E157" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
 					</svg>
 					<div>
-						<span class="check-title">OS &amp; CPU detection with SHA-256 verification</span>
-						<span class="check-sub">Matches Linux x86_64/arm64, macOS Apple Silicon/Intel, or WSL from GitHub Releases.</span>
+						<span class="check-title">OS, CPU &amp; Rosetta 2 detection with SHA-256 verification</span>
+						<span class="check-sub">Fetches the matching binary and aborts if <code>checksums.txt</code> verification fails. Prefers native <code>arm64</code> under macOS Rosetta 2.</span>
 					</div>
 				</li>
 				<li class="check-step" data-check-step>
@@ -117,8 +123,8 @@ const installTabs = [
 						<path class="check-path" data-check-path d="M7.5 12.5 L10.8 15.6 L16.8 9.2" stroke="#D4E157" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
 					</svg>
 					<div>
-						<span class="check-title">Installed to <code>~/.local/bin/seed</code></span>
-						<span class="check-sub">Adds the directory to your <code>PATH</code> automatically unless opted out.</span>
+						<span class="check-title">Atomic install to <code>~/.local/bin/seed</code></span>
+						<span class="check-sub">Updates <code>.zshrc</code>, <code>.bashrc</code>, <code>.bash_profile</code>, <code>config.fish</code>, or <code>.profile</code> unless <code>SEED_NO_MODIFY_PATH=1</code>.</span>
 					</div>
 				</li>
 				<li class="check-step" data-check-step>
@@ -127,8 +133,8 @@ const installTabs = [
 						<path class="check-path" data-check-path d="M7.5 12.5 L10.8 15.6 L16.8 9.2" stroke="#D4E157" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
 					</svg>
 					<div>
-						<span class="check-title">Ready immediately without installing Java</span>
-						<span class="check-sub">Self-contained native executable; run <code>seed --version</code> to verify.</span>
+						<span class="check-title">Verified immediately with zero Java required</span>
+						<span class="check-sub">Installer runs <code>seed --version</code> before finishing. Re-run the same <code>curl</code> command anytime to upgrade.</span>
 					</div>
 				</li>
 			</ol>

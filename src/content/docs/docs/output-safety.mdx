@@ -1,0 +1,66 @@
+---
+title: Output Directories & Safety
+description: Parent directory resolution with --path, artifact name validation, overwrite protection, and Zip Slip security checks.
+---
+
+import Callout from '../../../components/docs/Callout.astro';
+
+Spring Seed enforces strict path resolution and archive extraction safeguards so scaffolding never overwrites existing work or writes files outside your target project directory.
+
+## Parent Directory Semantics (`--path` / `-p`)
+
+`--path` always specifies the **parent directory**, never the final project folder itself. Seed creates a subdirectory named after `<artifact>` inside that parent directory:
+
+| Command | Artifact | Resolved Project Directory |
+|---|---|---|
+| `seed` (entering `my-app`) | `my-app` | `./my-app` |
+| `seed init my-app` | `my-app` | `./my-app` |
+| `seed -p ./projects` (entering `my-app`) | `my-app` | `./projects/my-app` |
+| `seed init my-app --path /workspace` | `my-app` | `/workspace/my-app` |
+
+- Relative paths are resolved against the current working directory (`user.dir`) and normalized to absolute paths.
+- Missing parent directories are created automatically during extraction.
+- The parent directory may already contain other projects or files; Seed writes only into the `<artifact>` subdirectory.
+
+## Artifact Name Validation
+
+`WizardRunner.resolveOutputDirectory()` enforces that `<artifact>` is a single safe directory name in both interactive and non-interactive modes. The following inputs are rejected with an error:
+
+- `null` or blank strings
+- `.` or `..`
+- Any value containing `/` or `\`
+
+Error message:
+
+```text
+Artifact must be a single directory name, without path separators.
+```
+
+To place a project inside a nested folder, pass the parent folder via `--path` and the directory name as `<artifact>`:
+
+```bash
+seed init my-app --path ./apps
+```
+
+## Overwrite Protection
+
+Before extracting any files, `ProjectGeneratorService.extractZip()` checks whether the target directory already exists and contains any entries:
+
+- **New directory or existing empty directory:** extraction proceeds.
+- **Existing non-empty directory:** Seed aborts immediately and refuses to overwrite existing files:
+
+```text
+Target directory already exists and is not empty: <path>: refusing to overwrite existing files. Choose an empty or new directory.
+```
+
+<Callout variant="important" title="No silent overwrites">
+Seed never deletes or merges files inside a non-empty target directory. Choose a different <code>&lt;artifact&gt;</code> name, target a different parent with <code>--path</code>, or clear the target folder first.
+</Callout>
+
+## Zip Slip Security Protection
+
+During ZIP extraction, every archive entry is resolved against the normalized absolute target directory (`canonicalTarget.resolve(entry.getName()).normalize()`). If any entry escapes `canonicalTarget` (for example, via `../../etc/...`), extraction aborts immediately with:
+
+```text
+Zip slip attack detected: <entryName>
+```

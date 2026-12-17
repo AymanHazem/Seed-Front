@@ -1,0 +1,73 @@
+---
+title: Troubleshooting & FAQ
+description: Solutions for common Spring Seed installation, path validation, dependency lookup, Gradle BOM, Git, rate limit, and cache issues.
+---
+
+import Callout from '../../../components/docs/Callout.astro';
+
+## `seed: command not found` after installation
+
+Your current shell session has not reloaded its profile yet. Open a new terminal window, or export the install directory in your active shell:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+## Native Windows (PowerShell / Git Bash / CMD) is rejected by `install.sh`
+
+Spring Seed targets POSIX terminals on Linux, macOS, and WSL. Native Windows shells (`MINGW*`, `MSYS*`, `CYGWIN*`, PowerShell, CMD) are not supported. Install and run Seed inside **WSL2** (for example, Ubuntu on WSL).
+
+## `Target directory already exists and is not empty`
+
+Seed never overwrites files in an existing non-empty folder. Pick a different `<artifact>` name, pass a different parent directory via `--path`, or clear the target directory before retrying.
+
+## `Artifact must be a single directory name, without path separators.`
+
+Do not pass nested paths such as `./apps/my-app` as the `<artifact>` argument. Pass the parent directory via `--path` and the directory name as `<artifact>`:
+
+```bash
+seed init my-app --path ./apps
+```
+
+## `Unknown dependency: '...'`
+
+Run `seed` interactively to fuzzy-search available IDs, or check the suggestion printed by Seed (`Did you mean '...'?`). If a recently added Spring Initializr starter is missing from your local 1-hour cache, force a metadata refresh with `--refresh`:
+
+```bash
+seed init my-app -d <new-dep> --refresh
+```
+
+## HTTP 500 / BOM resolution error when generating a Gradle project
+
+`start.spring.io` occasionally fails to resolve Spring Boot BOMs for Gradle projects using `SNAPSHOT` or milestone (`.M*`) versions. Use a stable Spring Boot version (the interactive wizard automatically hides unstable versions when Gradle is selected) or switch to `-t maven`.
+
+## `⚠ Git initialization failed (...), continuing without Git.`
+
+Your project was still created successfully and Seed exited with code `0`. This warning usually means `git` is not installed or your Git identity is not configured globally:
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
+## `GitHub API rate limit exceeded` during `seed update`
+
+Unauthenticated GitHub API requests share an IP rate limit of 60 requests per hour. Wait and retry later; project scaffolding itself is unaffected because it talks to `start.spring.io`, not GitHub.
+
+## How do I clear Spring Seed's caches?
+
+Delete the cache directory; Seed recreates `~/.cache/seed/` automatically on the next run:
+
+```bash
+rm -rf ~/.cache/seed
+```
+
+## Does Spring Seed require Java to run?
+
+No, when installed via `install.sh` or pre-built GitHub Release binaries. GraalVM JDK 25 is only needed if you compile Seed from source or run the shaded JAR. The Java version you choose during scaffolding applies only to the **generated Spring Boot project**.
+
+<Callout variant="tip" title="Debugging stack traces">
+When running the shaded JAR, pass <code>-Dseed.debug=true</code> to print full Java exception stack traces:
+<br />
+<code>java -Dseed.debug=true -jar target/seed-1.1.2.jar init my-app -d invalid</code>
+</Callout>

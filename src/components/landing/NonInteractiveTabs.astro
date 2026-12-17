@@ -1,5 +1,5 @@
 ---
-import { NON_INTERACTIVE_TABS } from '../../data/seed';
+import { CLI_FLAGS, NON_INTERACTIVE_TABS } from '../../data/seed';
 import Callout from '../docs/Callout.astro';
 
 const tabsWithLines = NON_INTERACTIVE_TABS.map((tab) => ({
@@ -83,8 +83,8 @@ const tabsWithLines = NON_INTERACTIVE_TABS.map((tab) => ({
 			</Callout>
 
 			<div class="cli-docs-bridge">
-				<p>Need all 17 flags, short aliases, and defaults?</p>
-				<a href="/docs/cli-reference/" class="btn-secondary">Open searchable flags reference</a>
+				<p>Need all {CLI_FLAGS.length} project flags, root options, exit codes, and defaults?</p>
+				<a href="/docs/cli-reference/" class="btn-secondary">Open searchable CLI reference</a>
 			</div>
 		</div>
 	</div>

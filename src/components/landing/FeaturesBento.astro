@@ -5,10 +5,10 @@
 	<div class="seed-container">
 		<div class="section-header-split" data-section-head>
 			<h2 id="features-heading" class="section-title" data-section-title>
-				Ten capabilities built for developers who stay in the shell.
+				Twelve capabilities built for developers who stay in the shell.
 			</h2>
 			<p class="section-subtitle" data-section-lead>
-				Every step from live Initializr metadata to YAML conversion, local <code>.env</code> setup, and initial Git commit happens in one native binary.
+				Compiled ahead of time with GraalVM Native Image. Every step from live Initializr metadata to YAML migration, <code>.env</code> bootstrapping, Zip Slip safety, and initial Git commit runs with zero JVM required.
 			</p>
 		</div>
 
@@ -16,9 +16,9 @@
 			<!-- 1. Flagship Wide Card: Non-interactive / Flags mode -->
 			<article class="bento-card bento-span-7" data-bento-card data-root-anchor data-dir="left">
 				<div class="bento-pad">
-					<h3 class="bento-heading">Non-interactive flags mode</h3>
+					<h3 class="bento-heading">One-shot flags mode &amp; typo validation</h3>
 					<p class="bento-desc">
-						Scaffold complete services in a single scriptable command using <code>seed init</code>, aliases <code>new</code> or <code>create</code>, or direct root options.
+						Scaffold complete services in a single scriptable command via <code>seed init</code>, aliases <code>new</code> and <code>create</code>, or direct root flags. Unknown dependency IDs trigger fuzzy suggestions before any download starts.
 					</p>
 					<div class="flag-anatomy" aria-label="Command breakdown">
 						<div class="anatomy-row">
@@ -29,8 +29,8 @@
 						</div>
 						<div class="anatomy-legend">
 							<span><code>my-app</code> artifact dir</span>
-							<span><code>-d</code> comma-separated IDs</span>
-							<span><code>--java</code> target JDK</span>
+							<span><code>-d</code> validated starter IDs</span>
+							<span><code>--java</code> target app JDK</span>
 						</div>
 					</div>
 				</div>
@@ -39,14 +39,14 @@
 			<!-- 2. Featured Card: Fuzzy dependency search -->
 			<article class="bento-card bento-span-5" data-bento-card data-root-anchor data-dir="right">
 				<div class="bento-pad">
-					<h3 class="bento-heading">Fuzzy dependency search</h3>
+					<h3 class="bento-heading">7-tier fuzzy dependency search</h3>
 					<p class="bento-desc">
-						Searches dependency names, IDs, and descriptions with typo-tolerant matching and multi-selection (up to 12 results per query).
+						Ranks dependency IDs, names, tokens, and descriptions with Levenshtein typo tolerance (edit distance &le; 2) and multi-selection up to 12 results per page.
 					</p>
 					<div class="micro-box micro-fuzzy" data-micro-fuzzy>
 						<div class="micro-line">
 							<span class="micro-prompt">search&gt;</span>
-							<span class="micro-typed" data-fuzzy-query>postgres</span><span class="terminal-cursor" aria-hidden="true"></span>
+							<span class="micro-typed" data-fuzzy-query>postgrs</span><span class="terminal-cursor" aria-hidden="true"></span>
 						</div>
 						<div class="micro-suggest" data-fuzzy-result>
 							<span class="micro-tag">match</span>
@@ -60,16 +60,19 @@
 			<!-- 3. Interactive wizard -->
 			<article class="bento-card bento-span-4" data-bento-card data-dir="up-left">
 				<div class="bento-pad">
-					<h3 class="bento-heading">Interactive wizard</h3>
+					<h3 class="bento-heading">8-step interactive wizard</h3>
 					<p class="bento-desc">
-						Seven numbered prompts covering project type, language, Boot version, metadata, packaging, and target Java version.
+						Guided numbered prompts covering project type, language, Boot version, fuzzy dependencies, 6 metadata fields, packaging, Java version, and post-generation setup.
 					</p>
 					<div class="micro-box micro-steps" aria-hidden="true">
 						<span class="step-chip step-chip--done">1 Type</span>
-						<span class="step-chip step-chip--done">2 Boot</span>
-						<span class="step-chip step-chip--active">3 Deps</span>
-						<span class="step-chip">4 Meta</span>
-						<span class="step-chip">5 JDK</span>
+						<span class="step-chip step-chip--done">2 Lang</span>
+						<span class="step-chip step-chip--done">3 Boot</span>
+						<span class="step-chip step-chip--active">4 Deps</span>
+						<span class="step-chip">5 Meta</span>
+						<span class="step-chip">6 Pkg</span>
+						<span class="step-chip">7 JDK</span>
+						<span class="step-chip">8 Out</span>
 					</div>
 				</div>
 			</article>
@@ -79,10 +82,10 @@
 				<div class="bento-pad">
 					<h3 class="bento-heading">.env bootstrapping</h3>
 					<p class="bento-desc">
-						Creates <code>.env</code> and <code>.env.example</code>, excludes <code>/.env</code> in <code>.gitignore</code>, and configures Spring's optional import.
+						Creates <code>.env</code> (preserving existing secrets) and <code>.env.example</code>, appends <code>/.env</code> to <code>.gitignore</code>, and idempotently injects <code>spring.config.import</code>.
 					</p>
 					<div class="micro-box micro-env" data-micro-env aria-hidden="true">
-						<div class="env-file env-file--1"><span>.env</span><span class="micro-muted">local</span></div>
+						<div class="env-file env-file--1"><span>.env</span><span class="micro-muted">secrets kept</span></div>
 						<div class="env-file env-file--2"><span>.env.example</span><span class="micro-muted">shared</span></div>
 						<div class="env-file env-file--3"><span>.gitignore</span><span class="micro-accent">+ /.env</span></div>
 					</div>
@@ -92,9 +95,9 @@
 			<!-- 5. Automatic update checks -->
 			<article class="bento-card bento-span-4" data-bento-card data-dir="up-right">
 				<div class="bento-pad">
-					<h3 class="bento-heading">Automatic update checks</h3>
+					<h3 class="bento-heading">Non-blocking update checks</h3>
 					<p class="bento-desc">
-						Lightweight 24-hour background check against GitHub Releases or manually via <code>seed update</code>. Opt out with <code>CI=true</code>.
+						24-hour background GitHub Releases check that never slows down CLI runs. Auto-disabled in CI or with <code>SEED_NO_UPDATE_CHECK=1</code>; run <code>seed update</code> anytime.
 					</p>
 					<div class="micro-box micro-update" data-micro-update aria-hidden="true">
 						<div class="update-banner">
@@ -108,45 +111,45 @@
 			<!-- 6. Optional Git setup -->
 			<article class="bento-card bento-span-5" data-bento-card data-root-anchor data-dir="left">
 				<div class="bento-pad">
-					<h3 class="bento-heading">Optional Git setup</h3>
+					<h3 class="bento-heading">Safe Git initialization</h3>
 					<p class="bento-desc">
-						Initializes a Git repository and records an <code>Initial commit</code> right after extraction, ready for your first feature branch.
+						Runs <code>git init</code>, <code>git add .</code>, and <code>git commit -m "Initial commit"</code> after <code>/.env</code> is ignored, with graceful non-fatal fallback if Git is unavailable or unconfigured.
 					</p>
 					<div class="micro-box micro-git" data-micro-git aria-hidden="true">
 						<div class="git-line">
 							<svg class="git-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
 								<polyline points="20 6 9 17 4 12" />
 							</svg>
-							<span>git init &amp;&amp; git commit -m "Initial commit"</span>
+							<span>git init &amp;&amp; git add . &amp;&amp; git commit -m "Initial commit"</span>
 						</div>
 					</div>
 				</div>
 			</article>
 
-			<!-- 7-10. Compact Editorial Guarantee Matrix (4 remaining features, weighted cleanly) -->
+			<!-- 7-12. Compact Editorial Guarantee Matrix -->
 			<div class="bento-card bento-span-7 guarantee-matrix" data-bento-card data-dir="right">
 				<div class="guarantee-cell">
-					<h3 class="guarantee-title">Live Initializr metadata</h3>
+					<h3 class="guarantee-title">Live metadata &amp; stale fallback</h3>
 					<p class="guarantee-desc">
-						Fetches live options from <code>start.spring.io</code> with a 1-hour local cache at <code>~/.cache/seed/metadata.json</code> and automatic fallback to valid cached metadata if a refresh fails.
+						Fetches live options from <code>start.spring.io/metadata/client</code> with a validated 1-hour cache at <code>~/.cache/seed/metadata.json</code> and automatic stale-cache fallback on network errors.
 					</p>
 				</div>
 				<div class="guarantee-cell">
-					<h3 class="guarantee-title">YAML configuration</h3>
+					<h3 class="guarantee-title">Clean YAML migration</h3>
 					<p class="guarantee-desc">
-						Generates <code>application.yml</code> by default instead of <code>application.properties</code>, migrating generated property entries cleanly into YAML.
+						Converts generated <code>application.properties</code> entries into quoted <code>application.yml</code> keys and deletes <code>application.properties</code> so only one config file remains.
 					</p>
 				</div>
 				<div class="guarantee-cell">
-					<h3 class="guarantee-title">Custom output location</h3>
+					<h3 class="guarantee-title">Safe extraction &amp; Zip Slip guard</h3>
 					<p class="guarantee-desc">
-						Pass <code>--path</code> or <code>-p</code> to pick a parent directory. Seed creates missing parents and places the project inside <code>&lt;parent&gt;/&lt;artifact&gt;</code>.
+						<code>--path</code> targets a parent directory, validates artifact names, refuses to overwrite non-empty folders, and aborts any ZIP entry escaping the target directory.
 					</p>
 				</div>
 				<div class="guarantee-cell">
-					<h3 class="guarantee-title">Overwrite protection</h3>
+					<h3 class="guarantee-title">Upstream Initializr safeguards</h3>
 					<p class="guarantee-desc">
-						Refuses to extract into a non-empty target folder and rejects unsafe artifact path characters (<code>/</code>, <code>\</code>, <code>.</code>, <code>..</code>).
+						Automatically hides or warns on unstable SNAPSHOT and milestone Boot versions for Gradle projects and strips trailing <code>.RELEASE</code> suffixes when needed.
 					</p>
 				</div>
 			</div>

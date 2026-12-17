@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar class="astro-bguv2lll"> <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Project Architecture | Spring Seed</title><link rel="canonical" href="https://spring-seed.dev/docs/architecture/"/><link rel="sitemap" href="/sitemap-index.xml"/><link rel="shortcut icon" href="/favicon.svg" type="image/svg+xml"/><meta name="generator" content="Astro v5.15.9"/><meta name="generator" content="Starlight v0.37.7"/><meta property="og:title" content="Project Architecture"/><meta property="og:type" content="article"/><meta property="og:url" content="https://spring-seed.dev/docs/architecture/"/><meta property="og:locale" content="en"/><meta property="og:description" content="Explore the Spring Seed codebase layout and core Java libraries used to build the GraalVM native binary."/><meta property="og:site_name" content="Spring Seed"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="Explore the Spring Seed codebase layout and core Java libraries used to build the GraalVM native binary."/> <meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.BMgXLWmZ.js"></script> <meta name="theme-color" content="#0F1F17"> <meta property="og:site_name" content="Spring Seed"> <meta property="og:type" content="article"><script>
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar class="astro-bguv2lll"> <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Architecture, Testing & Releases | Spring Seed</title><link rel="canonical" href="https://spring-seed.dev/docs/architecture/"/><link rel="sitemap" href="/sitemap-index.xml"/><link rel="shortcut icon" href="/favicon.svg" type="image/svg+xml"/><meta name="generator" content="Astro v5.15.9"/><meta name="generator" content="Starlight v0.37.7"/><meta property="og:title" content="Architecture, Testing &#38; Releases"/><meta property="og:type" content="article"/><meta property="og:url" content="https://spring-seed.dev/docs/architecture/"/><meta property="og:locale" content="en"/><meta property="og:description" content="Technology stack, source tree, component &#38; execution flow, upstream compatibility safeguards, GraalVM native image config, JUnit 5 tests, and GitHub Actions release pipeline."/><meta property="og:site_name" content="Spring Seed"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="Technology stack, source tree, component &#38; execution flow, upstream compatibility safeguards, GraalVM native image config, JUnit 5 tests, and GitHub Actions release pipeline."/> <meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.BMgXLWmZ.js"></script> <meta name="theme-color" content="#0F1F17"> <meta property="og:site_name" content="Spring Seed"> <meta property="og:type" content="article"><script>
 	document.documentElement.dataset.theme = 'dark';
 	window.StarlightThemeProvider = {
 		updatePickers() {},
@@ -6,10 +6,11 @@
 	document.addEventListener('astro:after-swap', () => {
 		document.documentElement.dataset.theme = 'dark';
 	});
-</script><link rel="stylesheet" href="/_astro/print.DNXP8c50.css" media="print"><link rel="stylesheet" href="/_astro/index.D2H37CSo.css">
+</script><link rel="stylesheet" href="/_astro/print.DNXP8c50.css" media="print"><link rel="stylesheet" href="/_astro/index.DV-UltzX.css">
 <style>.astro-route-announcer{position:absolute;left:0;top:0;clip:rect(0 0 0 0);clip-path:inset(50%);overflow:hidden;white-space:nowrap;width:1px;height:1px}
 @keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media(prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}[data-astro-transition-scope]{animation:none!important}}
 </style><script type="module" src="/_astro/page.CtpI7X2x.js"></script><style>.project-tree-card:where(.astro-movelxs7){margin-block:var(--space-6);background-color:var(--ink-900);border:1px solid var(--border-default);border-radius:var(--radius-md);overflow:clip}.tree-toolbar:where(.astro-movelxs7){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);padding-block:var(--space-3);padding-inline:var(--space-4);background-color:var(--forest-900);border-block-end:1px solid var(--border-subtle)}.tree-title:where(.astro-movelxs7){font-family:var(--font-mono);font-size:var(--text-xs);font-weight:600;color:var(--ivory-100)}.tree-actions:where(.astro-movelxs7){display:flex;gap:var(--space-2)}.tree-btn:where(.astro-movelxs7){min-block-size:36px;padding-inline:var(--space-3);background-color:var(--ink-950);color:var(--parchment-200);border:1px solid var(--border-default);border-radius:var(--radius-xs);font-family:var(--font-mono);font-size:var(--text-xs);transition:border-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out)}@media(hover:hover)and (pointer:fine){.tree-btn:where(.astro-movelxs7):hover{border-color:var(--sprout-400);color:var(--sprout-400)}}.project-tree-card:where(.astro-movelxs7) .tree-list{list-style:none;margin:0;padding-inline-start:var(--space-5);border-inline-start:1px solid var(--border-subtle)}.project-tree-card:where(.astro-movelxs7) .tree-root{padding:var(--space-4);border-inline-start:0}.project-tree-card:where(.astro-movelxs7) .tree-item{margin-block:.2rem;font-family:var(--font-mono);font-size:var(--text-xs);line-height:1.6}.project-tree-card:where(.astro-movelxs7) .tree-summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2);min-block-size:36px;padding-block:.25rem;padding-inline:var(--space-2);border-radius:var(--radius-xs);list-style:none;transition:background-color var(--dur-fast) var(--ease-out)}.project-tree-card:where(.astro-movelxs7) .tree-summary::-webkit-details-marker{display:none}.project-tree-card:where(.astro-movelxs7) .tree-chevron{display:inline-block;color:var(--sprout-400);transition:transform var(--dur-base) var(--ease-spring)}.project-tree-card:where(.astro-movelxs7) .tree-details[open]>.tree-summary .tree-chevron{transform:rotate(90deg)}.project-tree-card:where(.astro-movelxs7) .tree-dir-name{color:var(--ivory-100);font-weight:600}.project-tree-card:where(.astro-movelxs7) .tree-item--file{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2);padding-block:.2rem;padding-inline-start:var(--space-3)}.project-tree-card:where(.astro-movelxs7) .tree-file-dot{inline-size:5px;block-size:5px;border-radius:var(--radius-pill);background-color:var(--moss-700);flex-shrink:0;transform:translateY(-2px)}.project-tree-card:where(.astro-movelxs7) .tree-file-name{color:var(--parchment-200)}.project-tree-card:where(.astro-movelxs7) .tree-note{color:var(--sage-300);font-size:.75rem}.project-tree-card:where(.astro-movelxs7) .tree-children-wrap{animation:tree-expand .26s var(--ease-spring) both}@keyframes tree-expand{0%{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}@media(hover:hover)and (pointer:fine){.project-tree-card:where(.astro-movelxs7) .tree-summary:hover{background-color:#1e3a2e8c}}@media(prefers-reduced-motion:reduce){.project-tree-card:where(.astro-movelxs7) .tree-children-wrap{animation:none}}
+</style><style>.arch-flow:where(.astro-bjoiechk){display:flex;flex-direction:column;gap:var(--space-5);margin-block:var(--space-6)}.arch-panel:where(.astro-bjoiechk){background-color:var(--ink-900);border:1px solid var(--border-default);border-radius:var(--radius-md);overflow:clip}.arch-panel-head:where(.astro-bjoiechk){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);padding-block:var(--space-3);padding-inline:var(--space-4);background-color:var(--forest-900);border-block-end:1px solid var(--border-subtle)}.arch-panel-title:where(.astro-bjoiechk){font-family:var(--font-mono);font-size:var(--text-xs);font-weight:600;color:var(--ivory-100)}.arch-panel-tag:where(.astro-bjoiechk){font-family:var(--font-mono);font-size:.72rem;color:var(--sprout-400)}.arch-layers:where(.astro-bjoiechk){padding:var(--space-5);display:flex;flex-direction:column;gap:var(--space-3)}.arch-layer:where(.astro-bjoiechk){display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-2);align-items:start}.arch-layer-label:where(.astro-bjoiechk){font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--sage-300);padding-block-start:.35rem}.arch-nodes:where(.astro-bjoiechk){display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3)}.arch-node:where(.astro-bjoiechk){padding:var(--space-3);background-color:var(--ink-950);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);display:flex;flex-direction:column;gap:.25rem}.arch-node--accent:where(.astro-bjoiechk){border-color:var(--sprout-border);background-color:#d4e1570f}.arch-node:where(.astro-bjoiechk) code:where(.astro-bjoiechk){font-family:var(--font-mono);font-size:var(--text-xs);font-weight:600;color:var(--ivory-100)}.arch-node--accent:where(.astro-bjoiechk) code:where(.astro-bjoiechk){color:var(--sprout-400)}.arch-node:where(.astro-bjoiechk) span:where(.astro-bjoiechk){font-size:.78rem;color:var(--sage-300);line-height:1.45}.arch-connector:where(.astro-bjoiechk){font-family:var(--font-mono);font-size:.72rem;color:var(--sage-300);padding-inline-start:var(--space-2)}.seq-list:where(.astro-bjoiechk){list-style:none;margin:0;padding:var(--space-5);display:flex;flex-direction:column;gap:var(--space-3)}.seq-list:where(.astro-bjoiechk) li:where(.astro-bjoiechk){display:flex;align-items:flex-start;gap:var(--space-3);padding:var(--space-3);background-color:var(--ink-950);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);font-size:var(--text-sm);color:var(--parchment-200);line-height:1.55}.seq-list:where(.astro-bjoiechk) strong:where(.astro-bjoiechk){color:var(--ivory-100)}.seq-list:where(.astro-bjoiechk) code:where(.astro-bjoiechk){font-family:var(--font-mono);font-size:.85em;color:var(--ivory-100);background-color:var(--forest-900);padding-inline:.3em;padding-block:.08em;border-radius:var(--radius-xs)}.seq-num:where(.astro-bjoiechk){flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;inline-size:28px;block-size:24px;border-radius:var(--radius-xs);background-color:#d4e15724;border:1px solid var(--sprout-border);color:var(--sprout-400);font-family:var(--font-mono);font-size:.72rem;font-weight:600;margin-block-start:.1rem}@media(min-width:48rem){.arch-layer:where(.astro-bjoiechk){grid-template-columns:4.75rem minmax(0,1fr);gap:var(--space-4)}.arch-connector:where(.astro-bjoiechk){padding-inline-start:5.75rem}.arch-nodes--3:where(.astro-bjoiechk){grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style><style>[data-astro-transition-scope="astro-jrc6ojcn-1"] { view-transition-name: site-nav; }@layer astro { ::view-transition-old(site-nav) { 
 	animation-duration: 180ms;
 	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
@@ -58,7 +59,7 @@
 		}
 		shortcut.style.display = '';
 	})();
-</script> <script type="module" src="/_astro/Search.astro_astro_type_script_index_0_lang.qJnvca56.js"></script>   </div> <a href="https://github.com/AymanHazem/Spring-Seed" target="_blank" rel="noopener noreferrer" class="docs-gh-link astro-zixgsetp" aria-label="Spring Seed on GitHub"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="astro-zixgsetp"> <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" class="astro-zixgsetp"></polygon> </svg> <span class="astro-zixgsetp">GitHub</span> </a> <a href="/#install" class="docs-install-cta astro-zixgsetp"> <span class="docs-install-prompt astro-zixgsetp" aria-hidden="true">$</span> <span class="astro-zixgsetp">Install</span> </a> </div> </div> </header> <nav class="sidebar print:hidden astro-vrdttmbt" aria-label="Main"> <starlight-menu-button class="print:hidden astro-jif73yzw"> <button aria-expanded="false" aria-label="Menu" aria-controls="starlight__sidebar" class="sl-flex md:sl-hidden astro-jif73yzw"> <svg aria-hidden="true" class="open-menu astro-jif73yzw astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg> <svg aria-hidden="true" class="close-menu astro-jif73yzw astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg> </button> </starlight-menu-button> <script type="module">class s extends HTMLElement{constructor(){super(),this.btn=this.querySelector("button"),this.btn.addEventListener("click",()=>this.toggleExpanded());const t=this.closest("nav");t&&t.addEventListener("keyup",e=>this.closeOnEscape(e))}setExpanded(t){this.setAttribute("aria-expanded",String(t)),document.body.toggleAttribute("data-mobile-menu-expanded",t)}toggleExpanded(){this.setExpanded(this.getAttribute("aria-expanded")!=="true")}closeOnEscape(t){t.code==="Escape"&&(this.setExpanded(!1),this.btn.focus())}}customElements.define("starlight-menu-button",s);</script>   <div id="starlight__sidebar" class="sidebar-pane astro-vrdttmbt"> <div class="sidebar-content sl-flex astro-vrdttmbt"> <sl-sidebar-state-persist data-hash="1k2lhwm" class="astro-kku4brbg"> <script aria-hidden="true">
+</script> <script type="module" src="/_astro/Search.astro_astro_type_script_index_0_lang.qJnvca56.js"></script>   </div> <a href="https://github.com/AymanHazem/Spring-Seed" target="_blank" rel="noopener noreferrer" class="docs-gh-link astro-zixgsetp" aria-label="Spring Seed on GitHub"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="astro-zixgsetp"> <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" class="astro-zixgsetp"></polygon> </svg> <span class="astro-zixgsetp">GitHub</span> </a> <a href="/#install" class="docs-install-cta astro-zixgsetp"> <span class="docs-install-prompt astro-zixgsetp" aria-hidden="true">$</span> <span class="astro-zixgsetp">Install</span> </a> </div> </div> </header> <nav class="sidebar print:hidden astro-vrdttmbt" aria-label="Main"> <starlight-menu-button class="print:hidden astro-jif73yzw"> <button aria-expanded="false" aria-label="Menu" aria-controls="starlight__sidebar" class="sl-flex md:sl-hidden astro-jif73yzw"> <svg aria-hidden="true" class="open-menu astro-jif73yzw astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg> <svg aria-hidden="true" class="close-menu astro-jif73yzw astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg> </button> </starlight-menu-button> <script type="module">class s extends HTMLElement{constructor(){super(),this.btn=this.querySelector("button"),this.btn.addEventListener("click",()=>this.toggleExpanded());const t=this.closest("nav");t&&t.addEventListener("keyup",e=>this.closeOnEscape(e))}setExpanded(t){this.setAttribute("aria-expanded",String(t)),document.body.toggleAttribute("data-mobile-menu-expanded",t)}toggleExpanded(){this.setExpanded(this.getAttribute("aria-expanded")!=="true")}closeOnEscape(t){t.code==="Escape"&&(this.setExpanded(!1),this.btn.focus())}}customElements.define("starlight-menu-button",s);</script>   <div id="starlight__sidebar" class="sidebar-pane astro-vrdttmbt"> <div class="sidebar-content sl-flex astro-vrdttmbt"> <sl-sidebar-state-persist data-hash="0qk7t49" class="astro-kku4brbg"> <script aria-hidden="true">
 		(() => {
 			try {
 				if (!matchMedia('(min-width: 50em)').matches) return;
@@ -81,16 +82,68 @@
 				);
 			} catch {}
 		})();
-	</script>  <ul class="top-level astro-3ii7xxms"> <li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <summary class="astro-3ii7xxms"> <span class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">Start Here</span>  </span> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <sl-sidebar-restore data-index="0"></sl-sidebar-restore> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/docs/getting-started/" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Getting Started</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/docs/cli-reference/" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">CLI Options &amp; Flags</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/docs/interactive-wizard/" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Interactive Wizard</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <summary class="astro-3ii7xxms"> <span class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">Configuration &amp; Runtime</span>  </span> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <sl-sidebar-restore data-index="1"></sl-sidebar-restore> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/docs/configuration/" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">YAML &amp; .env Support</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/docs/caching-and-updates/" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Metadata Cache &amp; Updates</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/docs/architecture/" aria-current="page" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Project Architecture</span>  </a> </li> </ul>  </details> </li> </ul>   <script aria-hidden="true">
+	</script>  <ul class="top-level astro-3ii7xxms"> <li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <summary class="astro-3ii7xxms"> <span class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">Getting Started</span>  </span> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <sl-sidebar-restore data-index="0"></sl-sidebar-restore> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/docs/getting-started/" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Overview &amp; Installation</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <summary class="astro-3ii7xxms"> <span class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">User Guide</span>  </span> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <sl-sidebar-restore data-index="1"></sl-sidebar-restore> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/docs/interactive-wizard/" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Interactive Wizard</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/docs/non-interactive/" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Non-Interactive Mode</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/docs/configuration/" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Configuration, .env &amp; Git</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/docs/output-safety/" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Output Directories &amp; Safety</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/docs/caching-and-updates/" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Caching &amp; Updates</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <summary class="astro-3ii7xxms"> <span class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">Reference</span>  </span> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <sl-sidebar-restore data-index="2"></sl-sidebar-restore> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/docs/cli-reference/" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">CLI Commands &amp; Flags</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/docs/environment-and-ui/" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Environment, UI &amp; Fuzzy Match</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <summary class="astro-3ii7xxms"> <span class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">Architecture &amp; Support</span>  </span> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <sl-sidebar-restore data-index="3"></sl-sidebar-restore> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/docs/architecture/" aria-current="page" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Architecture, Testing &amp; Releases</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/docs/troubleshooting/" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">Troubleshooting &amp; FAQ</span>  </a> </li> </ul>  </details> </li> </ul>   <script aria-hidden="true">
 		(() => {
 			const scroller = document.getElementById('starlight__sidebar');
 			if (!window._starlightScrollRestore || !scroller) return;
 			scroller.scrollTop = window._starlightScrollRestore;
 			delete window._starlightScrollRestore;
 		})();
-	</script> </sl-sidebar-state-persist>  <div class="md:sl-hidden"> <div class="mobile-preferences sl-flex astro-wu23bvmt"> <div class="social-icons astro-wu23bvmt"> <a href="https://github.com/AymanHazem/Spring-Seed" rel="me" class="sl-flex astro-wy4te6ga"><span class="sr-only astro-wy4te6ga">GitHub</span><svg aria-hidden="true" class="astro-wy4te6ga astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a> </div>  <script type="module">class s extends HTMLElement{constructor(){super();const e=this.querySelector("select");e&&(e.addEventListener("change",t=>{t.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=t.currentTarget.value)}),window.addEventListener("pageshow",t=>{if(!t.persisted)return;const n=e.querySelector("option[selected]")?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}}customElements.define("starlight-lang-select",s);</script> </div>  </div> </div> </div> </nav> <div class="main-frame astro-vrdttmbt">  <script type="module">const a=document.getElementById("starlight__sidebar"),n=a?.querySelector("sl-sidebar-state-persist"),o="sl-sidebar-state",i=()=>{let t=[];const e=n?.dataset.hash||"";try{const s=sessionStorage.getItem(o),r=JSON.parse(s||"{}");Array.isArray(r.open)&&r.hash===e&&(t=r.open)}catch{}return{hash:e,open:t,scroll:a?.scrollTop||0}},c=t=>{try{sessionStorage.setItem(o,JSON.stringify(t))}catch{}},d=()=>c(i()),l=(t,e)=>{const s=i();s.open[e]=t,c(s)};n?.addEventListener("click",t=>{if(!(t.target instanceof Element))return;const e=t.target.closest("summary")?.closest("details");if(!e)return;const s=e.querySelector("sl-sidebar-restore"),r=parseInt(s?.dataset.index||"");isNaN(r)||l(!e.open,r)});addEventListener("visibilitychange",()=>{document.visibilityState==="hidden"&&d()});addEventListener("pageHide",d);</script> <div class="lg:sl-flex astro-67yu43on"> <aside class="right-sidebar-container print:hidden astro-67yu43on"> <div class="right-sidebar astro-67yu43on"> <div class="lg:sl-hidden astro-pb3aqygn"><mobile-starlight-toc data-min-h="2" data-max-h="3" class="astro-doynk5tl"><nav aria-labelledby="starlight__on-this-page--mobile" class="astro-doynk5tl"><details id="starlight__mobile-toc" class="astro-doynk5tl"><summary id="starlight__on-this-page--mobile" class="sl-flex astro-doynk5tl"><span class="toggle sl-flex astro-doynk5tl">On this page<svg aria-hidden="true" class="caret astro-doynk5tl astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></span><span class="display-current astro-doynk5tl"></span></summary><div class="dropdown astro-doynk5tl"><ul class="isMobile astro-g2bywc46" style="--depth: 0;"> <li class="astro-g2bywc46" style="--depth: 0;"> <a href="#_top" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Overview</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#source-structure" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Source Structure</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#license--author" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">License &amp; Author</span> </a>  </li> </ul> </div></details></nav></mobile-starlight-toc><script type="module" src="/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.hwBsy0Mo.js"></script></div><div class="right-sidebar-panel sl-hidden lg:sl-block astro-pb3aqygn"><div class="sl-container astro-pb3aqygn"><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">On this page</h2><ul class="astro-g2bywc46" style="--depth: 0;"> <li class="astro-g2bywc46" style="--depth: 0;"> <a href="#_top" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Overview</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#source-structure" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Source Structure</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#license--author" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">License &amp; Author</span> </a>  </li> </ul> </nav></starlight-toc><script type="module" src="/_astro/TableOfContents.astro_astro_type_script_index_0_lang.FuRcXuRY.js"></script></div></div> </div> </aside> <div class="main-pane astro-67yu43on">  <main data-pagefind-body class="astro-bguv2lll" lang="en" dir="ltr">    <div class="content-panel astro-7nkwcw3z"> <div class="sl-container astro-7nkwcw3z"> <h1 id="_top" class="astro-j6tvhyss">Project Architecture</h1>  </div> </div>  <div class="content-panel astro-7nkwcw3z"> <div class="sl-container astro-7nkwcw3z"> <div class="sl-markdown-content"> <p>Spring Seed is written in Java and compiled into a native binary with GraalVM <code dir="auto">native-image</code>. It uses <strong>Picocli</strong> for CLI parsing, <strong>Jackson</strong> for JSON, <strong>Jansi</strong> for terminal styling, and Java’s HTTP client for Initializr requests.</p>
-<div class="sl-heading-wrapper level-h2"><h2 id="source-structure">Source Structure</h2><a class="sl-anchor-link" href="#source-structure"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Source Structure”</span></a></div>
-<p>Expand or collapse packages below to inspect how the CLI, wizard, services, and utilities are organized:</p>
+	</script> </sl-sidebar-state-persist>  <div class="md:sl-hidden"> <div class="mobile-preferences sl-flex astro-wu23bvmt"> <div class="social-icons astro-wu23bvmt"> <a href="https://github.com/AymanHazem/Spring-Seed" rel="me" class="sl-flex astro-wy4te6ga"><span class="sr-only astro-wy4te6ga">GitHub</span><svg aria-hidden="true" class="astro-wy4te6ga astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a> </div>  <script type="module">class s extends HTMLElement{constructor(){super();const e=this.querySelector("select");e&&(e.addEventListener("change",t=>{t.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=t.currentTarget.value)}),window.addEventListener("pageshow",t=>{if(!t.persisted)return;const n=e.querySelector("option[selected]")?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}}customElements.define("starlight-lang-select",s);</script> </div>  </div> </div> </div> </nav> <div class="main-frame astro-vrdttmbt">  <script type="module">const a=document.getElementById("starlight__sidebar"),n=a?.querySelector("sl-sidebar-state-persist"),o="sl-sidebar-state",i=()=>{let t=[];const e=n?.dataset.hash||"";try{const s=sessionStorage.getItem(o),r=JSON.parse(s||"{}");Array.isArray(r.open)&&r.hash===e&&(t=r.open)}catch{}return{hash:e,open:t,scroll:a?.scrollTop||0}},c=t=>{try{sessionStorage.setItem(o,JSON.stringify(t))}catch{}},d=()=>c(i()),l=(t,e)=>{const s=i();s.open[e]=t,c(s)};n?.addEventListener("click",t=>{if(!(t.target instanceof Element))return;const e=t.target.closest("summary")?.closest("details");if(!e)return;const s=e.querySelector("sl-sidebar-restore"),r=parseInt(s?.dataset.index||"");isNaN(r)||l(!e.open,r)});addEventListener("visibilitychange",()=>{document.visibilityState==="hidden"&&d()});addEventListener("pageHide",d);</script> <div class="lg:sl-flex astro-67yu43on"> <aside class="right-sidebar-container print:hidden astro-67yu43on"> <div class="right-sidebar astro-67yu43on"> <div class="lg:sl-hidden astro-pb3aqygn"><mobile-starlight-toc data-min-h="2" data-max-h="3" class="astro-doynk5tl"><nav aria-labelledby="starlight__on-this-page--mobile" class="astro-doynk5tl"><details id="starlight__mobile-toc" class="astro-doynk5tl"><summary id="starlight__on-this-page--mobile" class="sl-flex astro-doynk5tl"><span class="toggle sl-flex astro-doynk5tl">On this page<svg aria-hidden="true" class="caret astro-doynk5tl astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></span><span class="display-current astro-doynk5tl"></span></summary><div class="dropdown astro-doynk5tl"><ul class="isMobile astro-g2bywc46" style="--depth: 0;"> <li class="astro-g2bywc46" style="--depth: 0;"> <a href="#_top" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Overview</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#technology-stack" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Technology Stack</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#source-tree--module-responsibilities" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Source Tree &amp; Module Responsibilities</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#system-architecture--execution-flow" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">System Architecture &amp; Execution Flow</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#upstream-compatibility-handling-projectgeneratorservice" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Upstream Compatibility Handling (ProjectGeneratorService)</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#graalvm-native-image-details" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">GraalVM Native Image Details</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#local-development-commands" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Local Development Commands</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#test-suite-overview-14-junit-5-classes" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Test Suite Overview (14 JUnit 5 Classes)</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#cicd-release-pipeline-githubworkflowsreleaseyml" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">CI/CD Release Pipeline (.github/workflows/release.yml)</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#license--author" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">License &amp; Author</span> </a>  </li> </ul> </div></details></nav></mobile-starlight-toc><script type="module" src="/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.hwBsy0Mo.js"></script></div><div class="right-sidebar-panel sl-hidden lg:sl-block astro-pb3aqygn"><div class="sl-container astro-pb3aqygn"><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">On this page</h2><ul class="astro-g2bywc46" style="--depth: 0;"> <li class="astro-g2bywc46" style="--depth: 0;"> <a href="#_top" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Overview</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#technology-stack" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Technology Stack</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#source-tree--module-responsibilities" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Source Tree &amp; Module Responsibilities</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#system-architecture--execution-flow" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">System Architecture &amp; Execution Flow</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#upstream-compatibility-handling-projectgeneratorservice" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Upstream Compatibility Handling (ProjectGeneratorService)</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#graalvm-native-image-details" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">GraalVM Native Image Details</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#local-development-commands" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Local Development Commands</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#test-suite-overview-14-junit-5-classes" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">Test Suite Overview (14 JUnit 5 Classes)</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#cicd-release-pipeline-githubworkflowsreleaseyml" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">CI/CD Release Pipeline (.github/workflows/release.yml)</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#license--author" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">License &amp; Author</span> </a>  </li> </ul> </nav></starlight-toc><script type="module" src="/_astro/TableOfContents.astro_astro_type_script_index_0_lang.FuRcXuRY.js"></script></div></div> </div> </aside> <div class="main-pane astro-67yu43on">  <main data-pagefind-body class="astro-bguv2lll" lang="en" dir="ltr">    <div class="content-panel astro-7nkwcw3z"> <div class="sl-container astro-7nkwcw3z"> <h1 id="_top" class="astro-j6tvhyss">Architecture, Testing &amp; Releases</h1>  </div> </div>  <div class="content-panel astro-7nkwcw3z"> <div class="sl-container astro-7nkwcw3z"> <div class="sl-markdown-content"> <p>Spring Seed is written in Java 25 and compiled ahead of time into a zero-JVM native executable using GraalVM <code dir="auto">native-image</code>.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="technology-stack">Technology Stack</h2><a class="sl-anchor-link" href="#technology-stack"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Technology Stack”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Technology / Version</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Language / Runtime</strong></td>
+<td>Java 25 (GraalVM <code dir="auto">25.0.4-graal</code>)</td>
+<td>Core implementation and AOT native compilation</td>
+</tr>
+<tr>
+<td><strong>CLI Framework</strong></td>
+<td>Picocli <code dir="auto">4.7.6</code> + <code dir="auto">picocli-codegen</code></td>
+<td>Command/subcommand routing, flag parsing, help/version generation, compile-time GraalVM native hints</td>
+</tr>
+<tr>
+<td><strong>JSON Serialization</strong></td>
+<td>Jackson Databind <code dir="auto">2.20.2</code></td>
+<td>Parsing Initializr metadata, error payloads, GitHub Release JSON, and update cache</td>
+</tr>
+<tr>
+<td><strong>Terminal Styling</strong></td>
+<td>Jansi <code dir="auto">2.4.2</code></td>
+<td>Cross-platform ANSI colors, faint/bold styles, cursor line erasure</td>
+</tr>
+<tr>
+<td><strong>HTTP Client</strong></td>
+<td>JDK <code dir="auto">java.net.http.HttpClient</code></td>
+<td>Requests to <code dir="auto">start.spring.io</code> and <code dir="auto">api.github.com</code> (zero external HTTP dependencies)</td>
+</tr>
+<tr>
+<td><strong>Native Packaging</strong></td>
+<td><code dir="auto">org.graalvm.buildtools:native-maven-plugin</code> <code dir="auto">0.10.3</code></td>
+<td>Ahead-of-time native executable compilation (<code dir="auto">seed</code>)</td>
+</tr>
+<tr>
+<td><strong>JAR Packaging</strong></td>
+<td><code dir="auto">maven-shade-plugin</code> <code dir="auto">3.6.0</code></td>
+<td>Self-contained uber-JAR packaging</td>
+</tr>
+<tr>
+<td><strong>Testing</strong></td>
+<td>JUnit Jupiter <code dir="auto">5.11.0</code>, SnakeYAML <code dir="auto">2.3</code> (test scope)</td>
+<td>Unit and integration tests; SnakeYAML validates Spring-strict YAML parsing without duplicate keys</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h2"><h2 id="source-tree--module-responsibilities">Source Tree &#x26; Module Responsibilities</h2><a class="sl-anchor-link" href="#source-tree--module-responsibilities"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Source Tree &#x26; Module Responsibilities”</span></a></div>
+<p>Expand or collapse packages below to inspect how the CLI, models, services, wizard, utilities, and GraalVM reflection metadata are organized:</p>
 <div class="project-tree-card not-content astro-movelxs7" data-project-tree> <div class="tree-toolbar astro-movelxs7"> <span class="tree-title astro-movelxs7">Repository Layout</span> <div class="tree-actions astro-movelxs7"> <button type="button" class="tree-btn astro-movelxs7" data-tree-expand>Expand all</button> <button type="button" class="tree-btn astro-movelxs7" data-tree-collapse>Collapse all</button> </div> </div> <ul class="tree-list tree-root astro-movelxs7">
 			<li class="tree-item tree-item--dir">
 				<details class="tree-details" open>
@@ -122,7 +175,7 @@
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
 			<span class="tree-file-name">SeedCli.java</span>
-			<span class="tree-note"># Picocli entry point and CLI dispatch</span>
+			<span class="tree-note"># Picocli root command, VERSION constant, mode dispatch, exit codes</span>
 		</li>
 	
 			<li class="tree-item tree-item--dir">
@@ -137,37 +190,80 @@
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
 			<span class="tree-file-name">InitCommand.java</span>
-			<span class="tree-note"># Non-interactive CLI command (aliases: new, create)</span>
+			<span class="tree-note"># init / new / create subcommand</span>
 		</li>
 	
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
 			<span class="tree-file-name">NonInteractiveRunner.java</span>
-			<span class="tree-note"># Scaffolds projects via CLI options</span>
+			<span class="tree-note"># Resolves flags + metadata defaults, runs generation pipeline</span>
 		</li>
 	
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
 			<span class="tree-file-name">ProjectOptions.java</span>
-			<span class="tree-note"># Picocli options mixin for project generation</span>
+			<span class="tree-note"># Picocli @Mixin holding all project flags & hasExplicitGenerationOptions()</span>
 		</li>
 	
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
 			<span class="tree-file-name">UpdateCommand.java</span>
-			<span class="tree-note"># Manual update check command</span>
+			<span class="tree-note"># update / check-update subcommand</span>
 		</li>
 	</ul>
 					</div>
 				</details>
 			</li>
 		
+			<li class="tree-item tree-item--dir">
+				<details class="tree-details">
+					<summary class="tree-summary">
+						<span class="tree-chevron" aria-hidden="true">▸</span>
+						<span class="tree-dir-name">model/</span>
+						<span class="tree-note"># Initializr metadata & update DTOs</span>
+					</summary>
+					<div class="tree-children-wrap">
+						<ul class="tree-list">
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
-			<span class="tree-file-name">model/</span>
-			<span class="tree-note"># Initializr metadata and update models</span>
+			<span class="tree-file-name">InitializrMetadata.java</span>
+			<span class="tree-note"># Root DTO for /metadata/client (+ SelectGroup, DependencyGroups, TextDefault)</span>
 		</li>
 	
+		<li class="tree-item tree-item--file">
+			<span class="tree-file-dot" aria-hidden="true"></span>
+			<span class="tree-file-name">ProjectType.java</span>
+			<span class="tree-note"># Build system DTO + isProjectFormat() filter</span>
+		</li>
+	
+		<li class="tree-item tree-item--file">
+			<span class="tree-file-dot" aria-hidden="true"></span>
+			<span class="tree-file-name">Option.java</span>
+			<span class="tree-note"># Generic id/name option DTO + isUnstable() (SNAPSHOT/.M detection)</span>
+		</li>
+	
+		<li class="tree-item tree-item--file">
+			<span class="tree-file-dot" aria-hidden="true"></span>
+			<span class="tree-file-name">DependencyGroup.java</span>
+			<span class="tree-note"># Category group containing List<Dependency></span>
+		</li>
+	
+		<li class="tree-item tree-item--file">
+			<span class="tree-file-dot" aria-hidden="true"></span>
+			<span class="tree-file-name">Dependency.java</span>
+			<span class="tree-note"># Dependency id/name/description/category DTO</span>
+		</li>
+	
+		<li class="tree-item tree-item--file">
+			<span class="tree-file-dot" aria-hidden="true"></span>
+			<span class="tree-file-name">UpdateInfo.java</span>
+			<span class="tree-note"># Update cache JSON model (lastChecked, latestVersion)</span>
+		</li>
+	</ul>
+					</div>
+				</details>
+			</li>
+		
 			<li class="tree-item tree-item--dir">
 				<details class="tree-details">
 					<summary class="tree-summary">
@@ -180,19 +276,19 @@
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
 			<span class="tree-file-name">MetadataService.java</span>
-			<span class="tree-note"># Fetch, validate, cache, and fallback</span>
+			<span class="tree-note"># Fetches, validates, caches (1h), and falls back on stale cache</span>
 		</li>
 	
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
 			<span class="tree-file-name">ProjectGeneratorService.java</span>
-			<span class="tree-note"># Download and extract project ZIPs</span>
+			<span class="tree-note"># Builds /starter.zip URL, downloads, Zip-Slip/overwrite-safe extract, pom.xml fix</span>
 		</li>
 	
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
 			<span class="tree-file-name">UpdateService.java</span>
-			<span class="tree-note"># GitHub Releases check, SemVer, and 24h caching</span>
+			<span class="tree-note"># Async & sync GitHub Releases check, SemVer comparator, 24h cache</span>
 		</li>
 	</ul>
 					</div>
@@ -211,37 +307,37 @@
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
 			<span class="tree-file-name">WizardRunner.java</span>
-			<span class="tree-note"># Interactive flow and output resolution</span>
-		</li>
-	
-		<li class="tree-item tree-item--file">
-			<span class="tree-file-dot" aria-hidden="true"></span>
-			<span class="tree-file-name">DependencySelector.java</span>
-			<span class="tree-note"># Dependency search and multi-selection</span>
-		</li>
-	
-		<li class="tree-item tree-item--file">
-			<span class="tree-file-dot" aria-hidden="true"></span>
-			<span class="tree-file-name">MetadataForm.java</span>
-			<span class="tree-note"># Project metadata prompts</span>
-		</li>
-	
-		<li class="tree-item tree-item--file">
-			<span class="tree-file-dot" aria-hidden="true"></span>
-			<span class="tree-file-name">ProjectConfig.java</span>
-			<span class="tree-note"># Selected project configuration</span>
+			<span class="tree-note"># 8-step interactive orchestrator, Gradle Boot filtering, path resolution</span>
 		</li>
 	
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
 			<span class="tree-file-name">SelectionPrompt.java</span>
-			<span class="tree-note"># Single-choice and yes/no prompts</span>
+			<span class="tree-note"># Numbered single-choice and [Y/n] prompts</span>
+		</li>
+	
+		<li class="tree-item tree-item--file">
+			<span class="tree-file-dot" aria-hidden="true"></span>
+			<span class="tree-file-name">DependencySelector.java</span>
+			<span class="tree-note"># Interactive paginated fuzzy search & multi-select loop</span>
+		</li>
+	
+		<li class="tree-item tree-item--file">
+			<span class="tree-file-dot" aria-hidden="true"></span>
+			<span class="tree-file-name">MetadataForm.java</span>
+			<span class="tree-note"># 6-field metadata prompt form</span>
+		</li>
+	
+		<li class="tree-item tree-item--file">
+			<span class="tree-file-dot" aria-hidden="true"></span>
+			<span class="tree-file-name">ProjectConfig.java</span>
+			<span class="tree-note"># Mutable config aggregate + derivePackageName()</span>
 		</li>
 	
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
 			<span class="tree-file-name">WizardCancelledException.java</span>
-			<span class="tree-note"># End-of-input cancellation</span>
+			<span class="tree-note"># Unchecked signal for EOF / Ctrl+D cancellation (exit 130)</span>
 		</li>
 	</ul>
 					</div>
@@ -260,25 +356,48 @@
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
 			<span class="tree-file-name">EnvFileWriter.java</span>
-			<span class="tree-note"># Config format, .env, and .gitignore setup</span>
+			<span class="tree-note"># YAML migration, .env/.env.example/.gitignore, idempotent spring.config.import</span>
 		</li>
 	
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
 			<span class="tree-file-name">FuzzyMatcher.java</span>
-			<span class="tree-note"># Dependency relevance ranking</span>
+			<span class="tree-note"># 7-tier scored search + Levenshtein edit distance matcher</span>
 		</li>
 	
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
 			<span class="tree-file-name">GitInitializer.java</span>
-			<span class="tree-note"># Repository and initial commit setup</span>
+			<span class="tree-note"># Runs git init, git add ., git commit -m "Initial commit"</span>
 		</li>
 	
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
 			<span class="tree-file-name">TerminalUi.java</span>
-			<span class="tree-note"># Console color/NO_COLOR setup and summary output</span>
+			<span class="tree-note"># Jansi setup, NO_COLOR/TERM/TTY detection, Project Created summary banner</span>
+		</li>
+	</ul>
+					</div>
+				</details>
+			</li>
+		</ul>
+					</div>
+				</details>
+			</li>
+		
+			<li class="tree-item tree-item--dir">
+				<details class="tree-details" open>
+					<summary class="tree-summary">
+						<span class="tree-chevron" aria-hidden="true">▸</span>
+						<span class="tree-dir-name">resources/META-INF/native-image/</span>
+						
+					</summary>
+					<div class="tree-children-wrap">
+						<ul class="tree-list">
+		<li class="tree-item tree-item--file">
+			<span class="tree-file-dot" aria-hidden="true"></span>
+			<span class="tree-file-name">reflect-config.json</span>
+			<span class="tree-note"># GraalVM reflection metadata for all 9 Jackson DTO classes</span>
 		</li>
 	</ul>
 					</div>
@@ -291,23 +410,130 @@
 		
 		<li class="tree-item tree-item--file">
 			<span class="tree-file-dot" aria-hidden="true"></span>
-			<span class="tree-file-name">resources/META-INF/native-image/</span>
-			<span class="tree-note"># GraalVM reflection configuration</span>
-		</li>
-	</ul>
-					</div>
-				</details>
-			</li>
-		
-		<li class="tree-item tree-item--file">
-			<span class="tree-file-dot" aria-hidden="true"></span>
 			<span class="tree-file-name">test/java/dev/ayman/seed/</span>
-			<span class="tree-note"># JUnit tests</span>
+			<span class="tree-note"># 14 JUnit 5 test classes (with SnakeYAML strict validation)</span>
 		</li>
 	</ul>
 					</div>
 				</details>
 			</li>
 		</ul> </div> <script type="module">function a(){document.querySelectorAll("[data-project-tree]").forEach(e=>{if(e.dataset.initialized==="true")return;e.dataset.initialized="true";const n=e.querySelector("[data-tree-expand]"),r=e.querySelector("[data-tree-collapse]");n?.addEventListener("click",()=>{e.querySelectorAll("details").forEach(t=>{t.open=!0})}),r?.addEventListener("click",()=>{e.querySelectorAll("details").forEach((t,d)=>{t.open=d===0})})})}document.addEventListener("astro:page-load",a);document.readyState!=="loading"&&a();</script> 
+<div class="sl-heading-wrapper level-h2"><h2 id="system-architecture--execution-flow">System Architecture &#x26; Execution Flow</h2><a class="sl-anchor-link" href="#system-architecture--execution-flow"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “System Architecture &#x26; Execution Flow”</span></a></div>
+<div class="arch-flow not-content astro-bjoiechk" role="region" aria-label="Spring Seed architecture and execution pipeline"> <div class="arch-panel astro-bjoiechk"> <div class="arch-panel-head astro-bjoiechk"> <span class="arch-panel-title astro-bjoiechk">High-Level Component Architecture</span> <span class="arch-panel-tag astro-bjoiechk">dev.ayman.seed</span> </div> <div class="arch-layers astro-bjoiechk"> <div class="arch-layer astro-bjoiechk"> <span class="arch-layer-label astro-bjoiechk">Entry</span> <div class="arch-nodes astro-bjoiechk"> <div class="arch-node arch-node--accent astro-bjoiechk"> <code class="astro-bjoiechk">SeedCli</code> <span class="astro-bjoiechk">Picocli root &amp; mode dispatch</span> </div> </div> </div> <div class="arch-connector astro-bjoiechk" aria-hidden="true"><span class="astro-bjoiechk">↓ dispatches by flags / subcommand</span></div> <div class="arch-layer astro-bjoiechk"> <span class="arch-layer-label astro-bjoiechk">Modes</span> <div class="arch-nodes arch-nodes--3 astro-bjoiechk"> <div class="arch-node astro-bjoiechk"> <code class="astro-bjoiechk">WizardRunner</code> <span class="astro-bjoiechk">SelectionPrompt · DependencySelector · MetadataForm</span> </div> <div class="arch-node astro-bjoiechk"> <code class="astro-bjoiechk">NonInteractiveRunner</code> <span class="astro-bjoiechk">ProjectOptions + FuzzyMatcher validation</span> </div> <div class="arch-node astro-bjoiechk"> <code class="astro-bjoiechk">UpdateCommand</code> <span class="astro-bjoiechk">seed update / --check-update</span> </div> </div> </div> <div class="arch-connector astro-bjoiechk" aria-hidden="true"><span class="astro-bjoiechk">↓ populates ProjectConfig &amp; invokes services</span></div> <div class="arch-layer astro-bjoiechk"> <span class="arch-layer-label astro-bjoiechk">Services</span> <div class="arch-nodes arch-nodes--3 astro-bjoiechk"> <div class="arch-node astro-bjoiechk"> <code class="astro-bjoiechk">MetadataService</code> <span class="astro-bjoiechk">GET /metadata/client · 1h cache + stale fallback</span> </div> <div class="arch-node astro-bjoiechk"> <code class="astro-bjoiechk">ProjectGeneratorService</code> <span class="astro-bjoiechk">GET /starter.zip · Zip Slip guard · pom.xml fix</span> </div> <div class="arch-node astro-bjoiechk"> <code class="astro-bjoiechk">UpdateService</code> <span class="astro-bjoiechk">Async / sync GitHub Releases · 24h cache</span> </div> </div> </div> <div class="arch-connector astro-bjoiechk" aria-hidden="true"><span class="astro-bjoiechk">↓ post-processes extracted directory</span></div> <div class="arch-layer astro-bjoiechk"> <span class="arch-layer-label astro-bjoiechk">Output</span> <div class="arch-nodes arch-nodes--3 astro-bjoiechk"> <div class="arch-node astro-bjoiechk"> <code class="astro-bjoiechk">EnvFileWriter</code> <span class="astro-bjoiechk">YAML migration · .env · .gitignore · config import</span> </div> <div class="arch-node astro-bjoiechk"> <code class="astro-bjoiechk">GitInitializer</code> <span class="astro-bjoiechk">git init · add · Initial commit (non-fatal)</span> </div> <div class="arch-node astro-bjoiechk"> <code class="astro-bjoiechk">TerminalUi</code> <span class="astro-bjoiechk">Jansi · NO_COLOR/TTY · Project Created summary</span> </div> </div> </div> </div> </div> <div class="arch-panel astro-bjoiechk"> <div class="arch-panel-head astro-bjoiechk"> <span class="arch-panel-title astro-bjoiechk">Project Generation Sequence</span> <span class="arch-panel-tag astro-bjoiechk">Wizard &amp; Non-Interactive</span> </div> <ol class="seq-list astro-bjoiechk"> <li class="astro-bjoiechk"> <span class="seq-num astro-bjoiechk">01</span> <div class="astro-bjoiechk"> <strong class="astro-bjoiechk">Background update check:</strong> <code class="astro-bjoiechk">UpdateService.startBackgroundCheck()</code> launches asynchronously (skipped in CI or <code class="astro-bjoiechk">SEED_NO_UPDATE_CHECK=1</code>).
+</div> </li> <li class="astro-bjoiechk"> <span class="seq-num astro-bjoiechk">02</span> <div class="astro-bjoiechk"> <strong class="astro-bjoiechk">Metadata resolution:</strong> <code class="astro-bjoiechk">MetadataService.getMetadata(forceRefresh)</code> loads validated <code class="astro-bjoiechk">~/.cache/seed/metadata.json</code> if fresh (&lt; 1h), otherwise fetches <code class="astro-bjoiechk">GET /metadata/client</code> with stale-cache fallback on failure.
+</div> </li> <li class="astro-bjoiechk"> <span class="seq-num astro-bjoiechk">03</span> <div class="astro-bjoiechk"> <strong class="astro-bjoiechk">Configuration &amp; path validation:</strong> Runner builds <code class="astro-bjoiechk">ProjectConfig</code>, validates dependency IDs via <code class="astro-bjoiechk">FuzzyMatcher</code>, and resolves <code class="astro-bjoiechk">&lt;parent&gt;/&lt;artifact&gt;</code>.
+</div> </li> <li class="astro-bjoiechk"> <span class="seq-num astro-bjoiechk">04</span> <div class="astro-bjoiechk"> <strong class="astro-bjoiechk">Archive download &amp; safe extraction:</strong> <code class="astro-bjoiechk">ProjectGeneratorService.generate()</code> downloads <code class="astro-bjoiechk">/starter.zip</code>, rejects non-empty target dirs, blocks Zip Slip paths, extracts files, and strips <code class="astro-bjoiechk">.RELEASE</code> in <code class="astro-bjoiechk">pom.xml</code>.
+</div> </li> <li class="astro-bjoiechk"> <span class="seq-num astro-bjoiechk">05</span> <div class="astro-bjoiechk"> <strong class="astro-bjoiechk">Config normalization &amp; .env setup:</strong> <code class="astro-bjoiechk">EnvFileWriter.normalizeConfigFormat()</code> migrates properties to YAML if enabled, then <code class="astro-bjoiechk">writeEnvFiles()</code> writes <code class="astro-bjoiechk">.env</code>, <code class="astro-bjoiechk">.env.example</code>, <code class="astro-bjoiechk">.gitignore</code>, and <code class="astro-bjoiechk">spring.config.import</code>.
+</div> </li> <li class="astro-bjoiechk"> <span class="seq-num astro-bjoiechk">06</span> <div class="astro-bjoiechk"> <strong class="astro-bjoiechk">Git init &amp; summary:</strong> <code class="astro-bjoiechk">GitInitializer.init()</code> runs after <code class="astro-bjoiechk">/.env</code> is ignored (non-fatal on error), <code class="astro-bjoiechk">TerminalUi</code> prints the summary box, and <code class="astro-bjoiechk">UpdateService.printNoticeIfAvailable()</code> checks <code class="astro-bjoiechk">getNow(null)</code> without blocking.
+</div> </li> </ol> </div> </div> 
+<div class="sl-heading-wrapper level-h2"><h2 id="upstream-compatibility-handling-projectgeneratorservice">Upstream Compatibility Handling (<code dir="auto">ProjectGeneratorService</code>)</h2><a class="sl-anchor-link" href="#upstream-compatibility-handling-projectgeneratorservice"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Upstream Compatibility Handling (ProjectGeneratorService)”</span></a></div>
+<ol>
+<li><strong><code dir="auto">.RELEASE</code> suffix normalization:</strong> Spring Initializr metadata occasionally exposes Boot versions with a trailing <code dir="auto">.RELEASE</code> (such as <code dir="auto">4.0.3.RELEASE</code>). <code dir="auto">ProjectGeneratorService</code> strips <code dir="auto">.RELEASE</code> when building the <code dir="auto">/starter.zip</code> query string and post-processes any generated <code dir="auto">pom.xml</code> to strip <code dir="auto">.RELEASE</code> from matching <code dir="auto">&#x3C;version></code> tags.</li>
+<li><strong>Structured upstream error extraction:</strong> when <code dir="auto">/starter.zip</code> returns a non-200 HTTP status, Seed attempts to parse the JSON <code dir="auto">"message"</code> field from the response body instead of printing raw JSON.</li>
+<li><strong>Gradle BOM 5xx diagnostic hint:</strong> if HTTP status is <code dir="auto">>= 500</code>, the project type starts with <code dir="auto">gradle</code>, and the error message contains <code dir="auto">"could not be resolved"</code> or <code dir="auto">"Bom '"</code>, Seed appends a diagnostic explaining that this is a known upstream <code dir="auto">start.spring.io</code> Gradle BOM resolution bug and suggesting Maven or retrying later.</li>
+</ol>
+<div class="sl-heading-wrapper level-h2"><h2 id="graalvm-native-image-details">GraalVM Native Image Details</h2><a class="sl-anchor-link" href="#graalvm-native-image-details"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “GraalVM Native Image Details”</span></a></div>
+<p>In <code dir="auto">pom.xml</code>, the <code dir="auto">native</code> Maven profile configures <code dir="auto">native-maven-plugin</code> with:</p>
+<ul>
+<li><code dir="auto">--no-fallback</code>: guarantees a pure standalone native executable (fails the build rather than silently falling back to a JVM-dependent image).</li>
+<li><code dir="auto">-march=compatibility</code>: targets a portable CPU instruction baseline so release binaries run on older <code dir="auto">x86-64</code> CPUs instead of requiring <code dir="auto">x86-64-v3</code> AVX2.</li>
+<li><code dir="auto">--enable-url-protocols=https,http</code>: enables TLS/HTTPS support for <code dir="auto">java.net.http.HttpClient</code>.</li>
+<li><code dir="auto">--enable-native-access=ALL-UNNAMED</code>: allows Jansi native console integration cleanly on Java 25.</li>
+<li><code dir="auto">-H:+ReportExceptionStackTraces</code>: provides readable build-time diagnostics.</li>
+<li><strong>Reflection registration:</strong>
+<ul>
+<li><code dir="auto">picocli-codegen</code> annotation processor generates Picocli reflection and resource configs at compile time.</li>
+<li><code dir="auto">src/main/resources/META-INF/native-image/reflect-config.json</code> explicitly registers all 9 Jackson DTO classes (<code dir="auto">InitializrMetadata</code>, <code dir="auto">SelectGroup</code>, <code dir="auto">DependencyGroups</code>, <code dir="auto">TextDefault</code>, <code dir="auto">Dependency</code>, <code dir="auto">DependencyGroup</code>, <code dir="auto">ProjectType</code>, <code dir="auto">Option</code>, <code dir="auto">UpdateInfo</code>) with <code dir="auto">allDeclaredFields</code>, <code dir="auto">allDeclaredConstructors</code>, and <code dir="auto">allDeclaredMethods</code>.</li>
+</ul>
+</li>
+</ul>
+<div class="sl-heading-wrapper level-h2"><h2 id="local-development-commands">Local Development Commands</h2><a class="sl-anchor-link" href="#local-development-commands"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Local Development Commands”</span></a></div>
+<div class="expressive-code"><link rel="stylesheet" href="/_astro/ec.v4551.css"><script type="module" src="/_astro/ec.0vx5m.js"></script><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#919F9F;--1:#5F636F"># Load pinned GraalVM JDK 25 (if using SDKMAN!)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">sdk</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">env</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#919F9F;--1:#5F636F"># Run full unit test suite</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">mvn</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">test</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#919F9F;--1:#5F636F"># Build shaded fat JAR (fast iteration, no native-image wait)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">mvn</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">clean</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">package</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#919F9F;--1:#5F636F"># Build native executable (target/seed)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">mvn</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#82AAFF;--1:#3B61B0">-Pnative</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">clean</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">package</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#919F9F;--1:#5F636F"># Smoke-test native executable</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">./target/seed</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#82AAFF;--1:#3B61B0">--version</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">./target/seed</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#82AAFF;--1:#3B61B0">--help</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="sdk envmvn testmvn clean packagemvn -Pnative clean package./target/seed --version./target/seed --help"><div></div></button></div></figure></div>
+<div class="sl-heading-wrapper level-h2"><h2 id="test-suite-overview-14-junit-5-classes">Test Suite Overview (14 JUnit 5 Classes)</h2><a class="sl-anchor-link" href="#test-suite-overview-14-junit-5-classes"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Test Suite Overview (14 JUnit 5 Classes)”</span></a></div>
+<p>The project uses <strong>JUnit Jupiter 5.11.0</strong> (configured with <code dir="auto">--enable-native-access=ALL-UNNAMED</code> in <code dir="auto">maven-surefire-plugin</code>) and <strong>SnakeYAML 2.3</strong> (to verify generated YAML loads strictly without duplicate keys, matching Spring Boot’s parser). Components accept injected services and <code dir="auto">BufferedReader</code>/<code dir="auto">PrintWriter</code> streams for deterministic, offline unit tests.</p>
+<table>
+<thead>
+<tr>
+<th>Test Class</th>
+<th>Coverage Area</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">SeedCliTest</code></td>
+<td>Root CLI flag parsing (<code dir="auto">-p</code>/<code dir="auto">--path</code>, <code dir="auto">-h</code>/<code dir="auto">--help</code>, <code dir="auto">-V</code>/<code dir="auto">--version</code>, <code dir="auto">-v</code>/<code dir="auto">--project-version</code>).</td>
+</tr>
+<tr>
+<td><code dir="auto">cli/InitCommandTest</code></td>
+<td>Non-interactive scaffolding defaults, flag overrides, build type aliases, dependency validation, fuzzy typo suggestions, root delegation, <code dir="auto">init</code>/<code dir="auto">new</code>/<code dir="auto">create</code> subcommand parsing.</td>
+</tr>
+<tr>
+<td><code dir="auto">cli/UpdateCommandTest</code></td>
+<td><code dir="auto">seed update</code> output formatting, exit codes (<code dir="auto">0</code> vs <code dir="auto">1</code>), <code dir="auto">--force</code>/<code dir="auto">--refresh</code> handling.</td>
+</tr>
+<tr>
+<td><code dir="auto">wizard/WizardRunnerTest</code></td>
+<td>Interactive wizard flow, Gradle unstable Boot version filtering, output path resolution, artifact validation, cancellation (<code dir="auto">EOF</code>).</td>
+</tr>
+<tr>
+<td><code dir="auto">DependencySelectorTest</code></td>
+<td>Featured list display, search/toggle/clear/done loop, pagination, integer overflow handling.</td>
+</tr>
+<tr>
+<td><code dir="auto">SelectionPromptTest</code></td>
+<td>Numbered single-choice prompts, defaults, invalid input retry, <code dir="auto">[Y/n]</code> handling.</td>
+</tr>
+<tr>
+<td><code dir="auto">ProjectConfigTest</code></td>
+<td>Package name derivation (<code dir="auto">derivePackageName()</code>) across special characters and hyphens.</td>
+</tr>
+<tr>
+<td><code dir="auto">MetadataParserTest</code></td>
+<td>Jackson deserialization of <code dir="auto">start.spring.io</code> metadata JSON into model DTOs.</td>
+</tr>
+<tr>
+<td><code dir="auto">service/MetadataServiceTest</code></td>
+<td>Metadata validation contract, cache freshness, stale-cache fallback behavior.</td>
+</tr>
+<tr>
+<td><code dir="auto">service/ProjectGeneratorServiceTest</code></td>
+<td><code dir="auto">/starter.zip</code> URL encoding, <code dir="auto">.RELEASE</code> suffix stripping, overwrite refusal on non-empty dirs, Zip Slip rejection, upstream error JSON parsing, and Gradle BOM hint.</td>
+</tr>
+<tr>
+<td><code dir="auto">service/UpdateServiceTest</code></td>
+<td>SemVer comparison (<code dir="auto">isNewer</code>), 24h cache read/write, CI / <code dir="auto">SEED_NO_UPDATE_CHECK</code> opt-out, GitHub API response and HTTP 403/404 handling.</td>
+</tr>
+<tr>
+<td><code dir="auto">EnvFileWriterTest</code></td>
+<td>Property-to-YAML migration, comment-only cleanup, single-file invariant, secret preservation in <code dir="auto">.env</code>, idempotent <code dir="auto">spring.config.import</code> injection (flat, nested, mixed, indexed, multi-document YAML), SnakeYAML strict load checks.</td>
+</tr>
+<tr>
+<td><code dir="auto">FuzzyMatcherTest</code></td>
+<td>All 7 scoring tiers and Levenshtein edit distance typo matching.</td>
+</tr>
+<tr>
+<td><code dir="auto">util/TerminalUiTest</code></td>
+<td><code dir="auto">NO_COLOR</code>, <code dir="auto">TERM=dumb</code>, <code dir="auto">CLICOLOR_FORCE</code>, and pure-JDK terminal detection fallback.</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h2"><h2 id="cicd-release-pipeline-githubworkflowsreleaseyml">CI/CD Release Pipeline (<code dir="auto">.github/workflows/release.yml</code>)</h2><a class="sl-anchor-link" href="#cicd-release-pipeline-githubworkflowsreleaseyml"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “CI/CD Release Pipeline (.github/workflows/release.yml)”</span></a></div>
+<p>Triggered on tag pushes matching <code dir="auto">v*</code> (or manual <code dir="auto">workflow_dispatch</code>):</p>
+<ol>
+<li><strong>Job 1 (<code dir="auto">test</code>, <code dir="auto">ubuntu-latest</code>, GraalVM 25):</strong> verifies the Git tag <code dir="auto">vX.Y.Z</code> matches both <code dir="auto">&#x3C;version></code> in <code dir="auto">pom.xml</code> and <code dir="auto">version = "seed X.Y.Z"</code> in <code dir="auto">SeedCli.java</code>, then runs <code dir="auto">mvn -B test</code>.</li>
+<li><strong>Job 2 (<code dir="auto">build</code>, 4-target matrix, <code dir="auto">fail-fast: false</code>):</strong> compiles native binaries with <code dir="auto">mvn -B -Pnative clean package -DskipTests</code>, smoke-tests <code dir="auto">--version</code> and <code dir="auto">--help</code>, and uploads artifacts:
+<ul>
+<li><code dir="auto">ubuntu-22.04</code> -> <code dir="auto">seed-linux-amd64</code></li>
+<li><code dir="auto">ubuntu-22.04-arm</code> -> <code dir="auto">seed-linux-arm64</code></li>
+<li><code dir="auto">macos-latest</code> -> <code dir="auto">seed-darwin-arm64</code></li>
+<li><code dir="auto">macos-15-intel</code> -> <code dir="auto">seed-darwin-amd64</code></li>
+</ul>
+</li>
+<li><strong>Job 3 (<code dir="auto">release</code>, tag pushes only):</strong> downloads all 4 binaries, generates <code dir="auto">checksums.txt</code> via <code dir="auto">sha256sum seed-* > checksums.txt</code>, and publishes a GitHub Release with all 4 binaries, <code dir="auto">checksums.txt</code>, <code dir="auto">install.sh</code>, and auto-generated release notes. Tags containing <code dir="auto">-</code> (such as <code dir="auto">v1.2.0-rc1</code>) are automatically marked as pre-releases.</li>
+</ol>
 <div class="sl-heading-wrapper level-h2"><h2 id="license--author">License &#x26; Author</h2><a class="sl-anchor-link" href="#license--author"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “License &#x26; Author”</span></a></div>
-<p>Spring Seed is open-source software available under the <a href="https://github.com/AymanHazem/Spring-Seed/blob/main/LICENSE">MIT License</a>, created by <a href="https://github.com/AymanHazem">Ayman Hazem</a>.</p> </div> <footer class="sl-flex astro-3yyafb3n"> <div class="meta sl-flex astro-3yyafb3n">   </div> <div class="pagination-links print:hidden astro-u2l5gyhi" dir="ltr"> <a href="/docs/caching-and-updates/" rel="prev" class="astro-u2l5gyhi"> <svg aria-hidden="true" class="astro-u2l5gyhi astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg> <span class="astro-u2l5gyhi"> Previous <br class="astro-u2l5gyhi"> <span class="link-title astro-u2l5gyhi">Metadata Cache &amp; Updates</span> </span> </a>  </div>   </footer>  <div class="seed-docs-colophon astro-o5o7wsh2"> <span class="astro-o5o7wsh2">Spring Seed · MIT License</span> <div class="colophon-links astro-o5o7wsh2"> <a href="https://github.com/AymanHazem/Spring-Seed" target="_blank" rel="noopener noreferrer" class="astro-o5o7wsh2">GitHub</a> <a href="https://github.com/AymanHazem/Spring-Seed/releases" target="_blank" rel="noopener noreferrer" class="astro-o5o7wsh2">Releases</a> <a href="https://github.com/AymanHazem" target="_blank" rel="noopener noreferrer" class="astro-o5o7wsh2">Ayman Hazem</a> </div> </div> <script type="module">function l(){const c=document.querySelector("starlight-toc");if(c){const e=c.querySelector("ul");if(e&&!e.querySelector(".seed-toc-indicator")){const t=document.createElement("span");t.className="seed-toc-indicator",t.setAttribute("aria-hidden","true"),e.appendChild(t);const r=()=>{const s=e.querySelector('a[aria-current="true"]');if(!s){t.style.opacity="0";return}const u=e.getBoundingClientRect(),a=s.getBoundingClientRect(),d=a.top-u.top;t.style.opacity="1",t.style.blockSize=`${Math.max(a.height-6,16)}px`,t.style.transform=`translateY(${d+3}px)`};new MutationObserver(r).observe(e,{subtree:!0,attributes:!0,attributeFilter:["aria-current"]}),window.addEventListener("resize",r,{passive:!0}),requestAnimationFrame(r)}}const i=window.matchMedia("(prefers-reduced-motion: reduce)").matches;document.querySelectorAll('.sl-markdown-content a[href^="#"], starlight-toc a[href^="#"]').forEach(e=>{e.addEventListener("click",t=>{const r=e.getAttribute("href");if(!r||r==="#")return;const n=document.getElementById(r.slice(1));n&&(t.preventDefault(),n.scrollIntoView({behavior:i?"auto":"smooth",block:"start"}),history.replaceState(null,"",r))})});const o=document.querySelectorAll(".seed-callout");if(!i&&o.length>0){const e=new IntersectionObserver(t=>{t.forEach(r=>{r.isIntersecting&&(r.target.setAttribute("data-visible","true"),e.unobserve(r.target))})},{threshold:.15});o.forEach(t=>e.observe(t))}else o.forEach(e=>e.setAttribute("data-visible","true"))}document.addEventListener("astro:page-load",l);document.readyState!=="loading"&&l();</script>  </div> </div>   </main> </div> </div>  </div> </div>  </body></html>
+<p>Spring Seed is open-source software available under the <a href="https://github.com/AymanHazem/Spring-Seed/blob/main/LICENSE">MIT License</a>, created by <a href="https://github.com/AymanHazem">Ayman Hazem</a>.</p> </div> <footer class="sl-flex astro-3yyafb3n"> <div class="meta sl-flex astro-3yyafb3n">   </div> <div class="pagination-links print:hidden astro-u2l5gyhi" dir="ltr"> <a href="/docs/environment-and-ui/" rel="prev" class="astro-u2l5gyhi"> <svg aria-hidden="true" class="astro-u2l5gyhi astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg> <span class="astro-u2l5gyhi"> Previous <br class="astro-u2l5gyhi"> <span class="link-title astro-u2l5gyhi">Environment, UI &amp; Fuzzy Match</span> </span> </a> <a href="/docs/troubleshooting/" rel="next" class="astro-u2l5gyhi"> <svg aria-hidden="true" class="astro-u2l5gyhi astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg> <span class="astro-u2l5gyhi"> Next <br class="astro-u2l5gyhi"> <span class="link-title astro-u2l5gyhi">Troubleshooting &amp; FAQ</span> </span> </a> </div>   </footer>  <div class="seed-docs-colophon astro-o5o7wsh2"> <span class="astro-o5o7wsh2">Spring Seed · MIT License</span> <div class="colophon-links astro-o5o7wsh2"> <a href="https://github.com/AymanHazem/Spring-Seed" target="_blank" rel="noopener noreferrer" class="astro-o5o7wsh2">GitHub</a> <a href="https://github.com/AymanHazem/Spring-Seed/releases" target="_blank" rel="noopener noreferrer" class="astro-o5o7wsh2">Releases</a> <a href="https://github.com/AymanHazem" target="_blank" rel="noopener noreferrer" class="astro-o5o7wsh2">Ayman Hazem</a> </div> </div> <script type="module">function l(){const c=document.querySelector("starlight-toc");if(c){const e=c.querySelector("ul");if(e&&!e.querySelector(".seed-toc-indicator")){const t=document.createElement("span");t.className="seed-toc-indicator",t.setAttribute("aria-hidden","true"),e.appendChild(t);const r=()=>{const s=e.querySelector('a[aria-current="true"]');if(!s){t.style.opacity="0";return}const u=e.getBoundingClientRect(),a=s.getBoundingClientRect(),d=a.top-u.top;t.style.opacity="1",t.style.blockSize=`${Math.max(a.height-6,16)}px`,t.style.transform=`translateY(${d+3}px)`};new MutationObserver(r).observe(e,{subtree:!0,attributes:!0,attributeFilter:["aria-current"]}),window.addEventListener("resize",r,{passive:!0}),requestAnimationFrame(r)}}const i=window.matchMedia("(prefers-reduced-motion: reduce)").matches;document.querySelectorAll('.sl-markdown-content a[href^="#"], starlight-toc a[href^="#"]').forEach(e=>{e.addEventListener("click",t=>{const r=e.getAttribute("href");if(!r||r==="#")return;const n=document.getElementById(r.slice(1));n&&(t.preventDefault(),n.scrollIntoView({behavior:i?"auto":"smooth",block:"start"}),history.replaceState(null,"",r))})});const o=document.querySelectorAll(".seed-callout");if(!i&&o.length>0){const e=new IntersectionObserver(t=>{t.forEach(r=>{r.isIntersecting&&(r.target.setAttribute("data-visible","true"),e.unobserve(r.target))})},{threshold:.15});o.forEach(t=>e.observe(t))}else o.forEach(e=>e.setAttribute("data-visible","true"))}document.addEventListener("astro:page-load",l);document.readyState!=="loading"&&l();</script>  </div> </div>   </main> </div> </div>  </div> </div>  </body></html>
